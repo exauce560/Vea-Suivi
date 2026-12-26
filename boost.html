@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boosts - Vea suivi</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<script src="theme.js"></script>
+<style>
+:root{--fond:#f4f6fc;--carte:#fff;--bord:#e4e8f4;--tx:#101733;--mut:#646d8c;--piste:#eef1f9;--actif:#e8eefe;--vea:#1d5fe0;--vert:#14a06a;--violet:#7c3aed;--point:#ff6b3d;--ombre:0 1px 2px #1017330a,0 10px 30px #1017330d}
+[data-theme=dark]{--fond:#0c1022;--carte:#151a31;--bord:#272e4d;--tx:#eef1fc;--mut:#9aa3c4;--piste:#1e2541;--actif:#222c55;--vea:#6f97ff;--vert:#34d399;--violet:#a78bfa;--ombre:none;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Bricolage Grotesque",system-ui,sans-serif;background:var(--fond);color:var(--tx);min-height:100vh;transition:background .3s,color .3s}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:3px solid var(--vea);outline-offset:2px}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--carte);border-top:1px solid var(--bord);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;font-size:.7rem;color:var(--mut);border-radius:12px}
+nav a.ici{color:var(--vea);background:var(--actif)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav .logo,nav .sec{display:none}
+main{max-width:1300px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 14px 100px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+header{display:flex;align-items:center;gap:10px}
+header div{flex:1;min-width:0}
+h1{font-size:1.5rem;font-weight:800}
+h2{font-size:1rem;font-weight:800}
+.mut{color:var(--mut);font-size:.82rem}
+.rond{font:800 1.1rem "Bricolage Grotesque",system-ui,sans-serif;width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;border:1px solid var(--bord);background:var(--carte);color:var(--tx);cursor:pointer}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:20px;padding:16px;min-width:0;box-shadow:var(--ombre)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kpis b{display:block;font-size:2rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.somme{grid-column:1/-1}
+.somme b{font-size:clamp(2.6rem,12vw,3.4rem);color:var(--vert)}
+.tete{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.legende{display:flex;gap:14px}
+.legende span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:24px 12px}
+.boost{display:flex;flex-direction:column;align-items:center;min-width:0}
+.cercle{position:relative;width:100%;max-width:104px;aspect-ratio:1;border-radius:50%;border:3px solid var(--c);padding:3px}
+.photo{width:100%;height:100%;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--actif);color:var(--vea);font-weight:800;font-size:1.6rem}
+.temps{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);white-space:nowrap;background:var(--carte);border:1px solid var(--bord);padding:2px 9px;border-radius:12px;font-size:.74rem;font-weight:800;font-variant-numeric:tabular-nums}
+.nom{margin-top:19px;font-size:.8rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vide{grid-column:1/-1;text-align:center;padding:30px 0}
+#statut{text-align:center;font-size:.85rem}
+#statut:empty{display:none}
+#statut.erreur{color:#c62828}
+footer{text-align:center}
+@media(min-width:960px){
+ body{padding-left:225px}
+ nav{top:0;right:auto;width:225px;display:flex;flex-direction:column;gap:4px;padding:24px 14px;border-top:0;border-right:1px solid var(--bord)}
+ nav a{flex-direction:row;gap:12px;font-size:.93rem;padding:11px 12px}
+ nav .sec{display:flex}
+ nav .logo{display:block;font-size:1.4rem;font-weight:800;padding:0 12px 24px}
+ nav .logo b{color:var(--point)}
+ main{padding:28px;gap:16px}
+ .retour{display:none}
+ .kpis{grid-template-columns:2fr 1fr 1fr;gap:16px}
+ .somme{grid-column:auto}
+ .carte{padding:20px}
+ .grille{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:30px 18px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="vea.css">
+</head>
+<body>
+<nav aria-label="Menu">
+ <div class="logo">Vea suivi<b>.</b></div>
+ <a href="acceuil.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>Résumé</a>
+ <a href="vea_number.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Comptes</a>
+ <a href="article_number.html"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8a3 3 0 016 0"/></svg>Articles</a>
+ <a class="sec ici" href="boost.html"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Boosts</a>
+ <a class="sec" href="tendance_vea.html"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Tendances</a>
+ <a class="sec" href="parametre.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>Infos</a>
+ <a href="acceuil.html#pubs"><svg viewBox="0 0 24 24"><path d="M3 10v4h4l9 5V5l-9 5zM19 9v6"/></svg>Publicités</a>
+ <a href="acceuil.html#stories"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>Stories</a>
+</nav>
+
+<main>
+ <header>
+  <a class="rond retour" href="acceuil.html" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+  <div><h1>Boosts</h1><p class="mut">Articles et boutiques mis en avant</p></div>
+ </header>
+ <p id="statut" role="status"></p>
+ <div class="kpis">
+  <div class="carte somme"><span class="mut">Montant total des boosts</span><b id="montant">$0,00</b></div>
+  <div class="carte"><span class="mut">Boosts au total</span><b id="nbTotal">0</b></div>
+  <div class="carte"><span class="mut">En cours</span><b id="nbActifs">0</b></div>
+ </div>
+ <section class="carte">
+  <div class="tete"><h2>Boosts actifs</h2>
+   <div class="legende mut"><span style="--c:var(--point)">Article (1,5 $)</span><span style="--c:var(--violet)">Boutique (5 $)</span></div></div>
+  <div class="grille" id="grille"><p class="vide mut">Chargement...</p></div>
+ </section>
+ <footer class="mut">Vea © 2026</footer>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = { apiKey: "AIzaSyCY5GYE-TeUEVu6rkYQcwIkELmTM-mPZEc", authDomain: "v-ea-fb4c4.firebaseapp.com", projectId: "v-ea-fb4c4" };
+const ADMIN = "exaucekabule2@gmail.com";
+
+// Prix d'un boost
+const PRIX = { article: 1.5, boutique: 5 };
+const COULEUR = { article: "var(--point)", boutique: "var(--violet)" };
+const CLE_STOCKAGE = "vea_boosts";
+
+const $ = (id) => document.getElementById(id);
+const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+// Historique gardé sur l'appareil
+function lire() {
+  try { const l = JSON.parse(localStorage.getItem(CLE_STOCKAGE)); if (l && l.items) return l; } catch (_) {}
+  return { items: {}, actifs: [], majLe: null };
+}
+function ecrire(l) { try { localStorage.setItem(CLE_STOCKAGE, JSON.stringify(l)); } catch (_) {} }
+
+const ledger = lire();
+let actifs = (ledger.actifs || []).filter((a) => a.fin > Date.now());
+
+const dollars = (n) => "$" + n.toFixed(2).replace(".", ",");
+
+function reste(fin) {
+  const s = Math.max(0, Math.floor((fin - Date.now()) / 1000));
+  const j = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600);
+  if (j > 0) return `${j}j ${h}h`;
+  const p = (n) => String(n).padStart(2, "0");
+  return `${p(h)}:${p(Math.floor((s % 3600) / 60))}:${p(s % 60)}`;
+}
+
+function dessiner() {
+  actifs = actifs.filter((a) => a.fin > Date.now());
+  const valeurs = Object.values(ledger.items);
+  $("montant").textContent = dollars(valeurs.reduce((s, b) => s + b.montant, 0));
+  $("nbTotal").textContent = valeurs.length;
+  $("nbActifs").textContent = actifs.length;
+  $("grille").innerHTML = actifs.map((a) => {
+    const nom = echapper(a.nom || "Sans nom");
+    const photo = a.img
+      ? `<img class="photo" src="${echapper(a.img)}" alt="" loading="lazy">`
+      : `<span class="photo">${echapper(String(a.nom || "S").charAt(0).toUpperCase())}</span>`;
+    return `<div class="boost"><div class="cercle" style="--c:${COULEUR[a.type]}" role="img" aria-label="${nom}, boost ${a.type}">${photo}<span class="temps" data-fin="${a.fin}">${reste(a.fin)}</span></div><span class="nom">${nom}</span></div>`;
+  }).join("") || '<p class="vide mut">Aucun boost actif pour le moment.</p>';
+}
+
+function sauverActifs() {
+  // On ne garde que les images en lien (le base64 est trop lourd)
+  ledger.actifs = actifs.map((a) => ({ ...a, img: String(a.img || "").startsWith("http") ? a.img : "" }));
+  ecrire(ledger);
+}
+
+setInterval(() => {
+  let fini = false;
+  document.querySelectorAll(".temps").forEach((el) => {
+    const fin = Number(el.dataset.fin);
+    if (fin <= Date.now()) fini = true; else el.textContent = reste(fin);
+  });
+  if (fini) { dessiner(); sauverActifs(); }
+}, 1000);
+
+async function charger(db) {
+  const resultats = await Promise.all(["vendeurs", "vendeurs_clients", "produits"].map(async (col) => {
+    const snap = await getDocs(query(collection(db, col), where("boostUntil", ">", "")));
+    return snap.docs.map((d) => ({ ...d.data(), id: d.id, col }));
+  }));
+
+  const maintenant = Date.now(), nouveaux = [];
+
+  resultats.flat().forEach((v) => {
+    const fin = new Date(v.boostUntil).getTime();
+    if (Number.isNaN(fin)) return console.warn("Date de boost invalide :", v.id, v.boostUntil);
+
+    const type = v.col === "produits" || v.boostedArticleImage ? "article" : "boutique";
+    const cle = `${v.col}:${v.id}:${v.boostUntil}`;
+    if (!ledger.items[cle]) ledger.items[cle] = { type, montant: PRIX[type] };
+
+    if (v.isBoosted === true && fin > maintenant) {
+      const nom = type === "article" ? v.nom : v.shopName || v.displayName || v.nom;
+      const img = type === "article"
+        ? v.image || v.images?.[0] || v.boostedArticleImage
+        : v.photoUrl || v.image || v.images?.[0];
+      nouveaux.push({ id: cle, nom: nom || "Sans nom", type, fin, img: img || "" });
+    }
+  });
+
+  actifs = nouveaux.sort((a, b) => a.fin - b.fin);
+  ledger.majLe = Date.now();
+  sauverActifs();
+  dessiner();
+  $("statut").className = "";
+  $("statut").textContent = "";
+}
+
+dessiner(); // affiche d'abord ce qui est enregistré sur l'appareil
+const app = initializeApp(firebaseConfig);
+
+const arreter = onAuthStateChanged(getAuth(app), (u) => {
+  arreter();
+  // Réservé à l'administrateur (hors connexion, on garde l'affichage enregistré)
+  if (u ? u.email !== ADMIN : navigator.onLine) return location.replace("index.html");
+  const db = getFirestore(app);
+  const actualiser = () => charger(db).catch((e) => {
+    console.error(e);
+    $("statut").className = "erreur";
+    $("statut").textContent = e.code === "permission-denied"
+      ? "Accès refusé : vérifiez les règles Firestore."
+      : "Chargement impossible. Les données affichées sont celles enregistrées sur cet appareil.";
+  });
+  window.addEventListener("online", actualiser);
+  actualiser();
+});
+</script>
+<script type="module" src="badges.js"></script>
+</body>
+</html>

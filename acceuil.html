@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a15">
+<title>Vea suivi</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<script>document.documentElement.dataset.theme=localStorage.getItem("vea_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script>
+<style>
+:root{--fond:#f4f6fc;--carte:#fff;--bord:#e4e8f4;--tx:#101733;--mut:#646d8c;--actif:#e8eefe;--piste:#e6eaf6;--violet:#7c3aed;--cyan:#0e8fd0;--vert:#12875a;--point:#ff6b3d;--vea:#1d5fe0;--ombre:0 1px 2px #1017330a,0 8px 24px #1017330d}
+[data-theme=dark]{--fond:#0c1022;--carte:#151a31;--bord:#272e4d;--tx:#eef1fc;--mut:#9aa3c4;--actif:#222c55;--piste:#252c4c;--vert:#34d399;--vea:#7ea6ff;--ombre:none;color-scheme:dark}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Bricolage Grotesque",system-ui,sans-serif;background:var(--fond);color:var(--tx);min-height:100vh;transition:background .3s,color .3s}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:3px solid var(--vea);outline-offset:2px}
+[hidden]{display:none!important}
+svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:var(--carte);border-top:1px solid var(--bord);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav a,.raccourcis a,button{font:inherit;cursor:pointer}
+nav a,nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border:0;background:none;color:var(--mut);font-size:.7rem;border-radius:12px;transition:background .2s,color .2s}
+nav svg{width:22px;height:22px;stroke:currentColor;stroke-width:2}
+nav .ici{color:var(--vea);background:var(--actif)}
+nav .logo,nav .sec{display:none}
+main{max-width:1300px;margin:0 auto;padding:16px 14px 100px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+h1{font-size:1.4rem;font-weight:800}
+h2{font-size:1rem;font-weight:800;margin-bottom:14px}
+.mut,small{color:var(--mut);font-size:.8rem}
+.outils{display:flex;gap:8px}
+.outils button{width:42px;height:42px;border-radius:12px;border:1px solid var(--bord);background:var(--carte);color:var(--tx);font-size:1.15rem}
+#actualiser:disabled{animation:tourne 1s linear infinite}
+.raccourcis{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
+.raccourcis a,.raccourcis button{flex:none;padding:8px 14px;border-radius:20px;border:1px solid var(--bord);background:var(--carte);color:var(--tx);font-size:.85rem}
+.vue{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.large{grid-column:1/-1}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:20px;padding:15px;min-width:0;box-shadow:var(--ombre)}
+.vue>*{animation:entree .5s cubic-bezier(.2,.7,.2,1) backwards}
+.vue>:nth-child(2){animation-delay:.05s}.vue>:nth-child(3){animation-delay:.1s}.vue>:nth-child(4){animation-delay:.15s}.vue>:nth-child(n+5){animation-delay:.2s}
+a.carte{transition:transform .2s,border-color .2s}
+a.carte:hover{transform:translateY(-3px);border-color:var(--vea)}
+a.carte:active{transform:scale(.97)}
+.kpi b{display:block;font-size:2rem;font-weight:800;margin:2px 0;font-variant-numeric:tabular-nums}
+.kpi small+small{display:block;color:var(--vert)}
+.kpi svg{display:block;width:100%;height:32px;margin-top:8px}
+.objectif{display:flex;align-items:center;gap:16px}
+.roue{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;flex:none;background:conic-gradient(var(--vea),var(--violet) var(--a),var(--piste) var(--a));transition:--a 1.4s cubic-bezier(.2,.7,.2,1)}
+.roue div{width:106px;height:106px;border-radius:50%;background:var(--carte);display:grid;place-content:center;text-align:center}
+.roue b{font-size:1.25rem}
+.graphe svg{width:100%;height:170px;display:block}
+polyline{stroke-dasharray:1;animation:trace 1.2s ease-out}
+.legende{display:flex;gap:16px;margin-top:8px}
+.legende span::before,.types li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block;margin-right:8px}
+.donut{width:130px;height:130px;border-radius:50%;margin:0 auto 14px;-webkit-mask:radial-gradient(circle,transparent 42px,#000 43px);mask:radial-gradient(circle,transparent 42px,#000 43px)}
+ul{list-style:none}
+li{display:flex;align-items:center;padding:9px 0;font-size:.9rem}
+li+li{border-top:1px solid var(--bord)}
+li b{margin-left:auto}
+.activite span{width:36px;height:36px;flex:none;border-radius:11px;display:grid;place-items:center;background:var(--actif);color:var(--vea);margin-right:12px;font-weight:800}
+.activite div{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.activite div small{display:block}
+.media{padding:0;overflow:hidden}
+.media img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--piste)}
+.media div{padding:10px 12px}
+.media b,.media small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.etat{display:inline-block;font-size:.72rem;font-weight:800;color:var(--vert);margin-bottom:4px}
+.etat.off{color:var(--mut)}
+#statut{color:#c62828;font-size:.85rem;margin-bottom:8px}
+@keyframes entree{from{opacity:0;transform:translateY(14px)}}
+@keyframes trace{from{stroke-dashoffset:1}}
+@keyframes tourne{to{transform:rotate(1turn)}}
+@media(min-width:700px){.vue.medias{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+@media(min-width:960px){
+ body{padding-left:225px}
+ nav{top:0;right:auto;width:225px;display:flex;flex-direction:column;gap:4px;padding:24px 14px;border-top:0;border-right:1px solid var(--bord)}
+ nav a,nav button{flex-direction:row;gap:12px;font-size:.93rem;padding:11px 12px}
+ nav .sec{display:flex}
+ nav .logo{display:block;font-size:1.4rem;font-weight:800;padding:0 12px 24px}
+ nav .logo i{color:var(--point);font-style:normal}
+ nav .sortir{margin-top:auto}
+ .raccourcis{display:none}
+ main{padding:28px}
+ h1{font-size:1.8rem}
+ .vue{gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .moitie{grid-column:span 2}
+ .graphe{grid-column:span 3}
+ .carte{padding:18px}.media{padding:0}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="vea.css">
+</head>
+<body>
+<nav aria-label="Menu">
+ <div class="logo">Vea suivi<i>.</i></div>
+ <a class="ici" href="#resume"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>Résumé</a>
+ <a href="vea_number.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Comptes</a>
+ <a href="article_number.html"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8a3 3 0 016 0"/></svg>Articles</a>
+ <a class="sec" href="boost.html"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Boosts</a>
+ <a class="sec" href="tendance_vea.html"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Tendances</a>
+ <a class="sec" href="parametre.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>Infos</a>
+ <a href="#pubs"><svg viewBox="0 0 24 24"><path d="M3 10v4h4l9 5V5l-9 5zM19 9v6"/></svg>Publicités</a>
+ <a href="#stories"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>Stories</a>
+ <button class="sortir sec" id="sortir"><svg viewBox="0 0 24 24"><path d="M10 4H4v16h6M16 8l4 4-4 4M20 12H9"/></svg>Déconnexion</button>
+</nav>
+
+<main>
+ <header><div><h1 id="titre">Bonjour, Mr. Exauce</h1><p class="mut" id="maj">Chargement...</p></div>
+ <div class="outils"><button id="theme" aria-label="Mode clair ou sombre">◐</button><button id="actualiser" aria-label="Actualiser">↻</button></div></header>
+ <div class="raccourcis"><a href="boost.html">Boosts</a><a href="tendance_vea.html">Tendances</a><a href="parametre.html">Infos</a><button id="sortir2">Déconnexion</button></div>
+ <p id="statut" role="status"></p>
+ <div class="vue" id="v-resume">
+ <a class="carte kpi" href="vea_number.html" id="k0"></a>
+ <a class="carte kpi" href="article_number.html" id="k1"></a>
+ <a class="carte kpi" href="article_number.html" id="k2"></a>
+ <a class="carte kpi" href="boost.html" id="k3"></a>
+ <section class="carte large moitie objectif">
+  <div class="roue" id="roue"><div><b id="pourcent">0 %</b><small>atteint</small></div></div>
+  <div><h2>Objectif 100 000 comptes</h2><p id="reste" class="mut"></p><p id="palier"></p></div>
+ </section>
+ <section class="carte large moitie"><h2>Derniers événements</h2><ul class="activite" id="activite"></ul></section>
+ <section class="carte large graphe"><h2>Nouveautés sur 30 jours</h2><div id="courbe"></div>
+  <div class="legende mut"><span style="--c:var(--violet)">Comptes</span><span style="--c:var(--cyan)">Articles</span></div></section>
+ <section class="carte large"><h2>Types de comptes</h2><div class="donut" id="donut"></div><ul class="types" id="types"></ul></section>
+ </div>
+ <div class="vue medias" id="v-pubs" hidden></div>
+ <div class="vue medias" id="v-stories" hidden></div>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const config = { apiKey: "AIzaSyCY5GYE-TeUEVu6rkYQcwIkELmTM-mPZEc", authDomain: "v-ea-fb4c4.firebaseapp.com", projectId: "v-ea-fb4c4" };
+const ADMIN = "exaucekabule2@gmail.com", OBJECTIF = 100000, JOUR = 86400000, CACHE = "vea_accueil_v3";
+const BASE = `https://firestore.googleapis.com/v1/projects/${config.projectId}/databases/(default)/documents`;
+const auth = getAuth(initializeApp(config));
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const nb = (n) => n.toLocaleString("fr-FR", { maximumFractionDigits: 3 });
+const valeur = (v) => v?.stringValue ?? v?.booleanValue ?? v?.timestampValue ?? (v?.integerValue !== undefined ? Number(v.integerValue) : v?.doubleValue ?? v?.arrayValue?.values?.map(valeur));
+const temps = (v) => (v ? new Date(v).getTime() || 0 : 0);
+
+async function lire(collectionId, champs, where) {
+  const r = await fetch(`${BASE}:runQuery`, {
+    method: "POST",
+    headers: { Authorization: "Bearer " + await auth.currentUser.getIdToken(), "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId }], select: { fields: champs.map((fieldPath) => ({ fieldPath })) }, where } }),
+    signal: AbortSignal.timeout(20000)
+  });
+  if (!r.ok) throw Object.assign(new Error(collectionId), { status: r.status });
+  return (await r.json()).filter((x) => x.document).map((x) => ({
+    id: x.document.name.split("/").pop(),
+    ...Object.fromEntries(Object.entries(x.document.fields || {}).map(([k, v]) => [k, valeur(v)]))
+  }));
+}
+
+// Nombre d'éléments créés chaque jour sur les 30 derniers jours
+function parJour(liste) {
+  const t = Array(30).fill(0), demain = new Date().setHours(24, 0, 0, 0);
+  liste.forEach((x) => {
+    const i = 29 - Math.floor((demain - temps(x.createdAt)) / JOUR);
+    if (i >= 0 && i < 30) t[i]++;
+  });
+  return t;
+}
+const points = (t, max, h) => t.map((v, i) => `${(i * 300 / 29).toFixed(1)},${(h - 4 - v / max * (h - 8)).toFixed(1)}`).join(" ");
+const ligne = (t, max, h, c) => `<polygon points="0,${h} ${points(t, max, h)} 300,${h}" fill="${c}" opacity=".12"/><polyline pathLength="1" points="${points(t, max, h)}" fill="none" stroke="${c}" stroke-width="2"/>`;
+const svg = (h, contenu) => `<svg viewBox="0 0 300 ${h}" preserveAspectRatio="none" aria-hidden="true">${contenu}</svg>`;
+
+async function collecter() {
+  const champsCompte = ["displayName", "shopName", "createdAt", "vipUntil", "boostUntil"];
+  const champsPub = ["ownerId", "titre", "images", "statut", "endAt", "vues", "clics"];
+  const [vc, v, a, produits, stories, pubs] = await Promise.all([
+    ...["vendeurs_clients", "vendeurs", "acheteurs"].map((c) => lire(c, champsCompte)),
+    lire("produits", ["nom", "createdAt", "vendu", "statut", "stock", "isBoosted", "boostUntil"]),
+    lire("stories", ["vendeurId", "nom", "image", "createdAt", "expiresAt", "vues", "likes"]),
+    lire("pubs", champsPub).catch((e) => {
+      if (e.status !== 403) throw e;
+      return lire("pubs", champsPub, { fieldFilter: { field: { fieldPath: "statut" }, op: "EQUAL", value: { stringValue: "active" } } });
+    })
+  ]);
+  // Une même personne ne compte qu'une fois (un vendeur peut aussi exister dans "acheteurs")
+  const vus = new Map();
+  [[vc, "Vendeur-client"], [v, "Vendeur"], [a, "Acheteur"]].forEach(([liste, type]) =>
+    liste.forEach((u) => { if (!vus.has(u.id)) vus.set(u.id, { ...u, type }); }));
+  const comptes = [...vus.values()], maintenant = Date.now();
+  const vendus = produits.filter((p) => p.vendu === true || p.statut === "vendu" || p.stock === 0).length;
+  const boosts = produits.filter((p) => p.isBoosted === true && temps(p.boostUntil) > maintenant).length
+    + comptes.filter((u) => temps(u.boostUntil) > maintenant).length;
+  const activite = [
+    ...comptes.map((u) => ({ t: temps(u.createdAt), nom: u.shopName || u.displayName || "Sans nom", quoi: "Nouveau compte " + u.type.toLowerCase() })),
+    ...produits.map((p) => ({ t: temps(p.createdAt), nom: p.nom || "Article", quoi: "Article publié" }))
+  ].filter((x) => x.t).sort((x, y) => y.t - x.t).slice(0, 6);
+  const nomDe = (id) => vus.get(id)?.shopName || vus.get(id)?.displayName || "Boutique";
+  const recents = (l) => l.sort((x, y) => temps(y.createdAt || y.endAt) - temps(x.createdAt || x.endAt));
+  return {
+    stories: recents(stories).map((x) => ({ img: x.image, titre: x.nom || "Story", qui: nomDe(x.vendeurId), fin: temps(x.expiresAt), info: `${x.vues || 0} vues, ${x.likes || 0} j'aime` })),
+    pubs: recents(pubs).map((x) => ({ img: x.images?.[0], titre: x.titre || "Publicité", qui: nomDe(x.ownerId), fin: temps(x.endAt), statut: x.statut, info: `${x.vues || 0} vues, ${x.clics || 0} clics` })),
+    total: comptes.length, articles: produits.length, vendus, boosts,
+    vip: comptes.filter((u) => temps(u.vipUntil) > maintenant).length,
+    types: ["Acheteur", "Vendeur", "Vendeur-client"].map((t) => comptes.filter((u) => u.type === t).length),
+    jc: parJour(comptes), ja: parJour(produits), activite, quand: maintenant
+  };
+}
+
+const anciens = {};
+function compter(el, i, fin) {
+  const de = anciens[i] || 0, t0 = performance.now();
+  anciens[i] = fin;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return (el.textContent = nb(fin));
+  (function pas(t) {
+    const p = Math.min(Math.max((t - t0) / 900, 0), 1);
+    el.textContent = nb(Math.round(de + (fin - de) * (1 - (1 - p) ** 3)));
+    if (p < 1) requestAnimationFrame(pas);
+  })(t0);
+}
+function galerie(id, liste, vide) {
+  $(id).innerHTML = liste?.map((x) => {
+    const active = x.fin > Date.now() && (!x.statut || x.statut === "active");
+    const etat = active ? "En ligne" : x.statut === "en_attente_paiement" ? "Paiement en attente" : "Terminée";
+    return `<article class="carte media">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : ""}<div><span class="etat ${active ? "" : "off"}">${etat}</span><b>${esc(x.titre)}</b><small>${esc(x.qui)}</small><small>${esc(x.info)}</small></div></article>`;
+  }).join("") || `<p class="carte large mut">${vide}</p>`;
+}
+function afficher(d) {
+  galerie("v-pubs", d.pubs, "Aucune publicité pour le moment.");
+  galerie("v-stories", d.stories, "Aucune story pour le moment. Elles disparaissent après 12 h.");
+  const semaine = (t) => t.slice(-7).reduce((s, n) => s + n, 0);
+  const carte = (i, titre, n, note, serie, c) => { $("k" + i).innerHTML =
+    `<small>${titre}</small><b></b><small>${note}</small>${serie ? svg(36, ligne(serie, Math.max(1, ...serie), 36, c)) : ""}`; compter($("k" + i).querySelector("b"), i, n); };
+  carte(0, "Comptes", d.total, `+${semaine(d.jc)} en 7 jours`, d.jc, "#8b5cf6");
+  carte(1, "Articles", d.articles, `+${semaine(d.ja)} en 7 jours`, d.ja, "#22b8f0");
+  carte(2, "Vendus", d.vendus, `${d.articles ? Math.round(d.vendus / d.articles * 100) : 0} % des articles`);
+  carte(3, "Boosts actifs", d.boosts, `${d.vip} compte(s) VIP`);
+
+  const part = Math.min(d.total / OBJECTIF, 1);
+  // Un arc minimum reste visible, même au tout début
+  $("roue").style.setProperty("--a", (d.total ? Math.max(part * 360, 5) : 0) + "deg");
+  $("pourcent").textContent = nb(part * 100) + " %";
+  $("reste").textContent = `Encore ${nb(Math.max(OBJECTIF - d.total, 0))} comptes à gagner.`;
+  const palier = [100, 500, 1000, 5000, 10000, 50000, OBJECTIF].find((p) => p > d.total);
+  $("palier").textContent = palier ? `Prochain palier : ${nb(palier)}` : "Objectif atteint !";
+
+  const max = Math.max(1, ...d.jc, ...d.ja);
+  $("courbe").innerHTML = svg(170, ligne(d.jc, max, 170, "#8b5cf6") + ligne(d.ja, max, 170, "#22b8f0")) + `<small>Maximum : ${max} par jour</small>`;
+
+  const couleurs = ["#22b8f0", "#ff6b3d", "#8b5cf6"], somme = d.total || 1;
+  let debut = 0;
+  $("donut").style.background = `conic-gradient(${d.types.map((n, i) => `${couleurs[i]} ${debut}% ${debut += n / somme * 100}%`).join(",")})`;
+  $("types").innerHTML = ["Acheteurs", "Vendeurs", "Vendeurs-clients"].map((t, i) => `<li style="--c:${couleurs[i]}">${t}<b>${nb(d.types[i])}</b></li>`).join("");
+
+  $("activite").innerHTML = d.activite.map((x) => `<li><span>${esc(x.nom.charAt(0).toUpperCase())}</span><div>${esc(x.nom)}<small>${x.quoi}, le ${new Date(x.t).toLocaleDateString("fr-FR")}</small></div></li>`).join("") || "<li>Aucun événement.</li>";
+  $("maj").textContent = "Mis à jour le " + new Date(d.quand).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+}
+
+async function charger() {
+  if (!auth.currentUser) return;
+  $("actualiser").disabled = true;
+  $("statut").textContent = "";
+  try {
+    const d = await collecter();
+    afficher(d);
+    try { localStorage.setItem(CACHE, JSON.stringify(d)); } catch (_) {}
+  } catch (e) {
+    console.error(e);
+    $("statut").textContent = e.status === 403 ? `Accès refusé à « ${e.message} » : vérifiez les règles Firestore.` : "Chargement impossible. Vérifiez votre connexion.";
+  }
+  $("actualiser").disabled = false;
+}
+
+onAuthStateChanged(auth, (u) => {
+  if (!u || u.email !== ADMIN) return location.replace("index.html");
+  try { const c = JSON.parse(localStorage.getItem(CACHE)); if (c) afficher(c); } catch (_) {}
+  charger();
+});
+$("actualiser").onclick = charger;
+function router() {
+  const vue = ["pubs", "stories"].find((v) => location.hash === "#" + v) || "resume";
+  ["resume", "pubs", "stories"].forEach((v) => ($("v-" + v).hidden = v !== vue));
+  $("titre").textContent = { resume: "Bonjour, Mr. Exauce", pubs: "Publicités", stories: "Stories" }[vue];
+  document.querySelectorAll('nav a[href^="#"]').forEach((a) => a.classList.toggle("ici", a.hash === "#" + vue));
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", router);
+router();
+$("theme").onclick = () => {
+  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = t;
+  localStorage.setItem("vea_theme", t);
+};
+$("sortir2").onclick = () => $("sortir").click();
+$("sortir").onclick = () => { localStorage.removeItem(CACHE); signOut(auth); };
+window.addEventListener("online", charger);
+</script>
+</body>
+</html>

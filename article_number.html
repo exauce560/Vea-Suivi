@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Articles - Vea suivi</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<script src="theme.js"></script>
+<style>
+:root{--fond:#f4f6fc;--carte:#fff;--bord:#e4e8f4;--tx:#101733;--mut:#646d8c;--piste:#eef1f9;--actif:#e8eefe;--vea:#1d5fe0;--vert:#14a06a;--point:#ff6b3d;--ombre:0 1px 2px #1017330a,0 10px 30px #1017330d}
+[data-theme=dark]{--fond:#0c1022;--carte:#151a31;--bord:#272e4d;--tx:#eef1fc;--mut:#9aa3c4;--piste:#1e2541;--actif:#222c55;--vea:#6f97ff;--vert:#34d399;--ombre:none;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Bricolage Grotesque",system-ui,sans-serif;background:var(--fond);color:var(--tx);min-height:100vh;transition:background .3s,color .3s}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:3px solid var(--vea);outline-offset:2px}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--carte);border-top:1px solid var(--bord);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;font-size:.7rem;color:var(--mut);border-radius:12px}
+nav a.ici{color:var(--vea);background:var(--actif)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav .logo,nav .sec{display:none}
+main{max-width:1300px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 14px 100px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:1.5rem;font-weight:800}
+h2{font-size:1rem;font-weight:800}
+.mut{color:var(--mut);font-size:.82rem}
+button{font:800 1.1rem inherit;width:40px;height:40px;border-radius:12px;border:1px solid var(--bord);background:var(--carte);color:var(--tx);cursor:pointer;transition:transform .15s}
+button:active{transform:scale(.92)} button:disabled{opacity:.35;cursor:default}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:20px;padding:16px;min-width:0;box-shadow:var(--ombre)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kpis b{display:block;font-size:2rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.tete{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.annee{display:flex;align-items:center;gap:10px;font-weight:800}
+.graphe{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;height:200px}
+.mois{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.barres{flex:1;width:100%;display:flex;justify-content:center;align-items:flex-end;gap:2px;background:var(--piste);border-radius:8px;padding:0 2px}
+.barres i{width:50%;max-width:18px;border-radius:5px 5px 0 0;background:var(--vea);transform-origin:bottom;animation:pousse .8s cubic-bezier(.2,.7,.2,1) backwards}
+.barres i+i{background:var(--vert)}
+.legende{display:flex;gap:16px;margin-top:12px}
+.legende span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px}
+ul{list-style:none}
+li{padding:10px 0;font-size:.9rem}
+li+li{border-top:1px solid var(--bord)}
+.ligne{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;text-transform:capitalize}
+.jauge{height:7px;border-radius:7px;background:var(--piste);overflow:hidden}
+.jauge i{display:block;height:100%;background:var(--vea);border-radius:7px}
+.recents li{display:flex;align-items:center;gap:12px}
+.recents img,.recents .vide{width:46px;height:46px;border-radius:12px;object-fit:cover;flex:none;background:var(--piste)}
+.recents div{min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.recents .mut{display:block}
+.badge{font-size:.72rem;font-weight:800;padding:4px 9px;border-radius:20px;background:var(--actif);color:var(--vea)}
+.badge.vendu{color:var(--vert)}
+#statut{color:#c62828;text-align:center}
+main>*{animation:entree .5s cubic-bezier(.2,.7,.2,1) backwards}
+main>:nth-child(3){animation-delay:.08s}main>:nth-child(n+4){animation-delay:.14s}
+@keyframes entree{from{opacity:0;transform:translateY(14px)}}
+@keyframes pousse{from{transform:scaleY(0)}}
+@media(min-width:960px){
+ body{padding-left:225px}
+ nav{top:0;right:auto;width:225px;display:flex;flex-direction:column;gap:4px;padding:24px 14px;border-top:0;border-right:1px solid var(--bord)}
+ nav a{flex-direction:row;gap:12px;font-size:.93rem;padding:11px 12px}
+ nav .sec{display:flex}
+ nav .logo{display:block;font-size:1.4rem;font-weight:800;padding:0 12px 24px}
+ nav .logo b{color:var(--point)}
+ main{padding:28px;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ header,.kpis,.large,#statut{grid-column:1/-1}
+ .kpis{grid-template-columns:repeat(4,1fr);gap:16px}
+ .graphe{height:300px;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="vea.css">
+</head>
+<body>
+<nav aria-label="Menu">
+ <div class="logo">Vea suivi<b>.</b></div>
+ <a href="acceuil.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>Résumé</a>
+ <a href="vea_number.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Comptes</a>
+ <a class="ici" href="article_number.html"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8a3 3 0 016 0"/></svg>Articles</a>
+ <a class="sec" href="boost.html"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Boosts</a>
+ <a class="sec" href="tendance_vea.html"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Tendances</a>
+ <a class="sec" href="parametre.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>Infos</a>
+ <a href="acceuil.html#pubs"><svg viewBox="0 0 24 24"><path d="M3 10v4h4l9 5V5l-9 5zM19 9v6"/></svg>Publicités</a>
+ <a href="acceuil.html#stories"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>Stories</a>
+</nav>
+<main>
+ <header><div><h1>Articles</h1><p class="mut">Publications et ventes sur Vea Market</p></div></header>
+ <p id="statut" role="status"></p>
+ <div class="kpis" id="kpis"><p class="mut">Chargement...</p></div>
+ <section class="carte large">
+  <div class="tete"><h2>Activité par mois</h2><div class="annee"><button id="prec" aria-label="Année précédente" disabled>‹</button><span id="annee"></span><button id="suiv" aria-label="Année suivante" disabled>›</button></div></div>
+  <div class="graphe" id="graphe"></div>
+  <div class="legende mut"><span style="--c:var(--vea)">Publiés</span><span style="--c:var(--vert)">Vendus</span></div>
+  <p class="mut" id="meilleur"></p>
+ </section>
+ <section class="carte"><h2>Catégories</h2><ul id="categories"></ul></section>
+ <section class="carte"><h2>Derniers articles</h2><ul class="recents" id="recents"></ul></section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({ apiKey: "AIzaSyCY5GYE-TeUEVu6rkYQcwIkELmTM-mPZEc", authDomain: "v-ea-fb4c4.firebaseapp.com", projectId: "v-ea-fb4c4" });
+const ADMIN = "exaucekabule2@gmail.com";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const estVendu = (p) => p.vendu === true || p.sold === true || p.statut === "vendu" || p.status === "sold" || p.stock === 0;
+const date = (v) => { if (!v) return null; const d = v.toDate ? v.toDate() : new Date(v); return isNaN(d) ? null : d; };
+const creation = (p) => date(p.createdAt)?.getTime() || 0;
+let produits = [], annee = new Date().getFullYear();
+
+function graphique() {
+  const compter = (liste, quand) => {
+    const t = Array(12).fill(0);
+    liste.forEach((p) => { const d = date(quand(p)); if (d?.getFullYear() === annee) t[d.getMonth()]++; });
+    return t;
+  };
+  const publies = compter(produits, (p) => p.createdAt);
+  const vendus = compter(produits.filter(estVendu), (p) => p.soldAt || p.venduLe || p.updatedAt || p.createdAt);
+  const max = Math.max(1, ...publies, ...vendus);
+  $("graphe").innerHTML = publies.map((n, i) => `<div class="mois" title="${MOIS[i]} : ${n} publiés, ${vendus[i]} vendus"><div class="barres"><i style="height:${n / max * 100}%"></i><i style="height:${vendus[i] / max * 100}%"></i></div><span class="mut">${MOIS[i][0].toUpperCase()}</span></div>`).join("");
+  const top = Math.max(...publies);
+  $("meilleur").textContent = `En ${annee} : ${publies.reduce((a, b) => a + b)} publiés, ${vendus.reduce((a, b) => a + b)} vendus.` + (top ? ` Meilleur mois de publication : ${MOIS[publies.indexOf(top)]}.` : "");
+  $("annee").textContent = annee;
+  $("prec").disabled = annee <= Math.min(new Date().getFullYear(), ...produits.map((p) => date(p.createdAt)?.getFullYear()).filter(Boolean));
+  $("suiv").disabled = annee >= new Date().getFullYear();
+}
+
+function afficher() {
+  const total = produits.length, vendus = produits.filter(estVendu).length;
+  $("kpis").innerHTML = [["Publiés", total], ["Vendus", vendus], ["En vente", total - vendus], ["Taux de vente", (total ? Math.round(vendus / total * 100) : 0) + " %"]]
+    .map(([l, v]) => `<div class="carte"><span class="mut">${l}</span><b>${v}</b></div>`).join("");
+
+  const types = {};
+  produits.forEach((p) => { const t = String(p.type || "Sans catégorie").trim().toLowerCase(); types[t] = (types[t] || 0) + 1; });
+  $("categories").innerHTML = Object.entries(types).sort((a, b) => b[1] - a[1]).slice(0, 6)
+    .map(([t, n]) => `<li><div class="ligne"><span>${esc(t)}</span><b>${n}</b></div><div class="jauge"><i style="width:${n / total * 100}%"></i></div></li>`).join("") || "<li>Aucun article.</li>";
+
+  $("recents").innerHTML = [...produits].sort((a, b) => creation(b) - creation(a)).slice(0, 6).map((p) => {
+    const img = p.image || p.images?.[0], prix = p.prix ?? p.price;
+    return `<li>${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<span class="vide"></span>'}<div>${esc(p.nom || "Article")}<span class="mut">${prix != null ? esc(`${p.devise || "$"} ${prix}`) : "Prix non indiqué"}</span></div><span class="badge ${estVendu(p) ? "vendu" : ""}">${estVendu(p) ? "Vendu" : "En vente"}</span></li>`;
+  }).join("") || "<li>Aucun article.</li>";
+  graphique();
+}
+$("prec").onclick = () => { annee--; graphique(); };
+$("suiv").onclick = () => { annee++; graphique(); };
+
+onAuthStateChanged(getAuth(app), async (u) => {
+  if (!u || u.email !== ADMIN) return location.replace("index.html");
+  try {
+    const snap = await getDocs(collection(getFirestore(app), "produits"));
+    produits = snap.docs.map((d) => d.data());
+    afficher();
+  } catch (e) {
+    console.error(e);
+    $("kpis").innerHTML = "";
+    $("statut").textContent = "Impossible de lire les produits. Vérifiez votre connexion et vos règles Firebase.";
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tendances - Vea suivi</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<script src="theme.js"></script>
+<style>
+:root{--fond:#f4f6fc;--carte:#fff;--bord:#e4e8f4;--tx:#101733;--mut:#646d8c;--piste:#eef1f9;--actif:#e8eefe;--vea:#1d5fe0;--vert:#14a06a;--violet:#7c3aed;--point:#ff6b3d;--ombre:0 1px 2px #1017330a,0 10px 30px #1017330d}
+[data-theme=dark]{--fond:#0c1022;--carte:#151a31;--bord:#272e4d;--tx:#eef1fc;--mut:#9aa3c4;--piste:#1e2541;--actif:#222c55;--vea:#6f97ff;--vert:#34d399;--violet:#a78bfa;--ombre:none;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Bricolage Grotesque",system-ui,sans-serif;background:var(--fond);color:var(--tx);min-height:100vh;transition:background .3s,color .3s}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:3px solid var(--vea);outline-offset:2px}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--carte);border-top:1px solid var(--bord);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;font-size:.7rem;color:var(--mut);border-radius:12px}
+nav a.ici{color:var(--vea);background:var(--actif)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav .logo,nav .sec{display:none}
+main{max-width:1300px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 14px 100px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+header{display:flex;align-items:center;gap:10px}
+header div{flex:1;min-width:0}
+h1{font-size:1.5rem;font-weight:800}
+h2{font-size:1rem;font-weight:800}
+.mut{color:var(--mut);font-size:.82rem}
+.rond{font:800 1.1rem "Bricolage Grotesque",system-ui,sans-serif;width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;border:1px solid var(--bord);background:var(--carte);color:var(--tx);cursor:pointer}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:20px;padding:16px;min-width:0;box-shadow:var(--ombre)}
+.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.top .carte{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 6px}
+.top b{text-transform:capitalize;font-size:.9rem;margin:8px 0 2px;max-width:100%;overflow-wrap:anywhere}
+.top .vert{color:var(--vert);font-weight:800;font-size:.82rem}
+.icone,.avatar{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--actif);color:var(--vea);font-weight:800;object-fit:cover}
+ul{list-style:none;margin-top:6px}
+li{display:flex;align-items:center;gap:12px;padding:11px 0}
+li+li{border-top:1px solid var(--bord)}
+li .nom{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rang{width:18px;font-weight:800;color:var(--mut)}
+.ventes{font-weight:800;color:var(--vert);font-size:.85rem;white-space:nowrap}
+.pied{text-align:center}
+#statut{color:#c62828;text-align:center;font-size:.85rem}
+#statut:empty{display:none}
+@media(min-width:960px){
+ body{padding-left:225px}
+ nav{top:0;right:auto;width:225px;display:flex;flex-direction:column;gap:4px;padding:24px 14px;border-top:0;border-right:1px solid var(--bord)}
+ nav a{flex-direction:row;gap:12px;font-size:.93rem;padding:11px 12px}
+ nav .sec{display:flex}
+ nav .logo{display:block;font-size:1.4rem;font-weight:800;padding:0 12px 24px}
+ nav .logo b{color:var(--point)}
+ main{padding:28px;gap:16px}
+ .retour{display:none}
+ .top{gap:16px}
+ .top .carte{padding:24px}
+}
+</style>
+<link rel="stylesheet" href="vea.css">
+</head>
+<body>
+<nav aria-label="Menu">
+ <div class="logo">Vea suivi<b>.</b></div>
+ <a href="acceuil.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>Résumé</a>
+ <a href="vea_number.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Comptes</a>
+ <a href="article_number.html"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8a3 3 0 016 0"/></svg>Articles</a>
+ <a class="sec" href="boost.html"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Boosts</a>
+ <a class="sec ici" href="tendance_vea.html"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Tendances</a>
+ <a class="sec" href="parametre.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>Infos</a>
+ <a href="acceuil.html#pubs"><svg viewBox="0 0 24 24"><path d="M3 10v4h4l9 5V5l-9 5zM19 9v6"/></svg>Publicités</a>
+ <a href="acceuil.html#stories"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>Stories</a>
+</nav>
+
+<main>
+ <header><a class="rond retour" href="acceuil.html" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+  <div><h1>Tendances</h1><p class="mut">Les catégories et les vendeurs qui vendent le plus</p></div></header>
+ <p id="statut" role="status"></p>
+ <div class="top" id="top"><p class="mut">Chargement...</p></div>
+ <section class="carte"><h2>5 grands vendeurs</h2><ul id="vendeurs"><li class="mut">Chargement...</li></ul></section>
+ <footer class="pied mut">Vea Market © 2026</footer>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app = initializeApp({ apiKey: "AIzaSyCY5GYE-TeUEVu6rkYQcwIkELmTM-mPZEc", authDomain: "v-ea-fb4c4.firebaseapp.com", projectId: "v-ea-fb4c4" });
+const ADMIN = "exaucekabule2@gmail.com";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const icone = (d) => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+// [mots reconnus (sans accents), nom affiché, dessin]
+const CATEGORIES = [
+  [["chaussure"], "chaussures", "M3 17v-7h5l4 4 9 2v3H3z"],
+  [["cosmetique"], "cosmétiques", "M9 10h6v11H9zM10 10V5l4-2v7"],
+  [["perruque"], "perruques", "M5 20V10a7 7 0 0114 0v10M8 20v-8c4 0 6-2 7-4 0 2 1 3 1 4v8"],
+  [["habit", "vetement"], "habits", "M8 3l-6 4 3 4 2-1v11h10V10l2 1 3-4-6-4a4 4 0 01-8 0z"],
+  [["meuble"], "meubles", "M4 11V5h16v6M2 11h20v7H2zM4 18v3M20 18v3"],
+  [["electronique", "appareil"], "électronique", "M6 2h12v20H6zM11 18h2"]
+];
+const SAC = "M5 8h14l-1 13H6zM9 8a3 3 0 016 0";
+const estVendu = (p) => p.vendu === true || p.sold === true || p.statut === "vendu" || p.status === "sold" || p.stock === 0;
+const s = (n) => (n > 1 ? "s" : "");
+
+async function charger() {
+  try {
+    const db = getFirestore(app);
+    const lire = async (c) => (await getDocs(collection(db, c))).docs.map((d) => ({ ...d.data(), id: d.id }));
+    const [produits, v, vc] = await Promise.all(["produits", "vendeurs", "vendeurs_clients"].map(lire));
+
+    const stats = {}, parVendeur = {};
+    produits.forEach((p) => {
+      const brut = String(p.type || p.categorie || "autres").trim().toLowerCase();
+      const simple = brut.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const cat = CATEGORIES.find(([mots]) => mots.some((m) => simple.includes(m)));
+      const nom = cat?.[1] || brut;
+      const t = (stats[nom] ||= { nom, dessin: cat?.[2] || SAC, vendus: 0, restants: 0 });
+      if (estVendu(p)) {
+        const q = Number(p.quantiteVendue) || 1;
+        t.vendus += q;
+        const id = p.vendeurId || p.userId;
+        parVendeur[id] = (parVendeur[id] || 0) + q;
+      } else t.restants += Number(p.stock || p.quantite) || 1;
+    });
+
+    $("top").innerHTML = Object.values(stats).sort((a, b) => b.vendus - a.vendus).slice(0, 3)
+      .map((t) => `<div class="carte"><span class="icone">${icone(t.dessin)}</span><b>${esc(t.nom)}</b><span class="vert">${t.vendus} vendu${s(t.vendus)}</span><span class="mut">${t.restants} en stock</span></div>`).join("") || '<p class="mut">Aucune donnée.</p>';
+
+    const uniques = [...new Map([...v, ...vc].map((x) => [x.id, x])).values()];
+    $("vendeurs").innerHTML = uniques.map((x) => ({ ...x, total: parVendeur[x.id] || 0 }))
+      .sort((a, b) => b.total - a.total).slice(0, 5).map((x, i) => {
+        const nom = x.shopName || x.displayName || "Boutique sans nom";
+        const photo = x.photoUrl ? `<img class="avatar" src="${esc(x.photoUrl)}" alt="">` : `<span class="avatar">${esc(String(nom).charAt(0).toUpperCase())}</span>`;
+        return `<li><span class="rang">${i + 1}</span>${photo}<b class="nom">${esc(nom)}</b><span class="ventes">${x.total} vente${s(x.total)}</span></li>`;
+      }).join("") || "<li>Aucun vendeur.</li>";
+  } catch (e) {
+    console.error(e);
+    $("top").innerHTML = $("vendeurs").innerHTML = "";
+    $("statut").textContent = "Impossible de charger les données Firebase.";
+  }
+}
+
+const stop = onAuthStateChanged(getAuth(app), (u) => {
+  stop();
+  if (u?.email !== ADMIN) return location.replace("index.html");
+  charger();
+});
+</script>
+<script type="module" src="badges.js"></script>
+</body>
+</html>

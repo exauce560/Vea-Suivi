@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Types de comptes - Vea suivi</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<script src="theme.js"></script>
+<style>
+:root{--fond:#f4f6fc;--carte:#fff;--bord:#e4e8f4;--tx:#101733;--mut:#646d8c;--piste:#eef1f9;--actif:#e8eefe;--vea:#1d5fe0;--vert:#14a06a;--violet:#7c3aed;--point:#ff6b3d;--ombre:0 1px 2px #1017330a,0 10px 30px #1017330d}
+[data-theme=dark]{--fond:#0c1022;--carte:#151a31;--bord:#272e4d;--tx:#eef1fc;--mut:#9aa3c4;--piste:#1e2541;--actif:#222c55;--vea:#6f97ff;--vert:#34d399;--violet:#a78bfa;--ombre:none;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Bricolage Grotesque",system-ui,sans-serif;background:var(--fond);color:var(--tx);min-height:100vh;transition:background .3s,color .3s}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:3px solid var(--vea);outline-offset:2px}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:var(--carte);border-top:1px solid var(--bord);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;font-size:.7rem;color:var(--mut);border-radius:12px}
+nav a.ici{color:var(--vea);background:var(--actif)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav .logo,nav .sec{display:none}
+main{max-width:1300px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 14px 100px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+header{display:flex;align-items:center;gap:10px}
+header div{flex:1;min-width:0}
+h1{font-size:1.5rem;font-weight:800}
+h2{font-size:1rem;font-weight:800}
+.mut{color:var(--mut);font-size:.82rem}
+.rond{font:800 1.1rem "Bricolage Grotesque",system-ui,sans-serif;width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;border:1px solid var(--bord);background:var(--carte);color:var(--tx);cursor:pointer}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:20px;padding:16px;min-width:0;box-shadow:var(--ombre)}
+#statut{color:#c62828;text-align:center}
+#statut:empty{display:none}
+@media(min-width:960px){
+ body{padding-left:225px}
+ nav{top:0;right:auto;width:225px;display:flex;flex-direction:column;gap:4px;padding:24px 14px;border-top:0;border-right:1px solid var(--bord)}
+ nav a{flex-direction:row;gap:12px;font-size:.93rem;padding:11px 12px}
+ nav .sec{display:flex}
+ nav .logo{display:block;font-size:1.4rem;font-weight:800;padding:0 12px 24px}
+ nav .logo b{color:var(--point)}
+ main{padding:28px;gap:16px}
+ .retour{display:none}
+ .onglets button{cursor:default}
+ .colonnes{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+ .colonnes>section[hidden]{display:block}
+}
+</style>
+<link rel="stylesheet" href="vea.css">
+<style>
+body{--vea:var(--vertf);--b1:#065f46;--b2:#047857}
+.t0{--k:var(--bleu)}.t1{--k:var(--orange)}.t2{--k:var(--violet)}
+.onglets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.onglets button{font:inherit;color:var(--tx);padding:12px 4px;border-radius:18px;cursor:pointer;border:2px solid transparent;background:color-mix(in srgb,var(--k) 15%,var(--carte));font-size:.78rem}
+.onglets button[aria-pressed=true]{border-color:var(--k)}
+.onglets b{display:block;font-size:1.9rem;font-weight:800;color:var(--k)}
+input{font:inherit;font-size:16px;width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--bord);background:var(--carte);color:var(--tx)}
+.colonnes{display:grid;gap:12px}
+.colonnes .carte{border-top:5px solid var(--k)}
+ul{list-style:none;margin-top:8px}
+li{display:flex;align-items:center;gap:12px;padding:10px 0}
+li+li{border-top:1px solid var(--bord)}
+.lettre{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;color:var(--k);background:color-mix(in srgb,var(--k) 18%,var(--carte))}
+li div{min-width:0}
+li b,li small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+li small{color:var(--mut)}
+</style>
+</head>
+<body>
+<nav aria-label="Menu">
+ <div class="logo">Vea suivi<b>.</b></div>
+ <a href="acceuil.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>Résumé</a>
+ <a class="ici" href="vea_number.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Comptes</a>
+ <a href="article_number.html"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8a3 3 0 016 0"/></svg>Articles</a>
+ <a class="sec" href="boost.html"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Boosts</a>
+ <a class="sec" href="tendance_vea.html"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Tendances</a>
+ <a class="sec" href="parametre.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg>Infos</a>
+ <a href="acceuil.html#pubs"><svg viewBox="0 0 24 24"><path d="M3 10v4h4l9 5V5l-9 5zM19 9v6"/></svg>Publicités</a>
+ <a href="acceuil.html#stories"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg>Stories</a>
+</nav>
+
+<main>
+ <header><a class="rond retour" href="vea_number.html" aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+  <div><h1>Types de comptes</h1><p class="mut" id="total">Chargement...</p></div></header>
+ <p id="statut" role="status"></p>
+ <div class="onglets" id="onglets"></div>
+ <input type="search" id="recherche" placeholder="Chercher un nom, une ville ou un ID" aria-label="Chercher un compte">
+ <div class="colonnes" id="colonnes"></div>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const app = initializeApp({ apiKey: "AIzaSyCY5GYE-TeUEVu6rkYQcwIkELmTM-mPZEc", authDomain: "v-ea-fb4c4.firebaseapp.com", projectId: "v-ea-fb4c4" });
+const ADMIN = "exaucekabule2@gmail.com", MAX = 200;
+const TYPES = [["acheteurs", "Acheteurs"], ["vendeurs", "Vendeurs"], ["vendeurs_clients", "Vendeurs-clients"]];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const simple = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+let groupes = [[], [], []], choisi = 0;
+
+async function lire(collectionId, jeton) {
+  const r = await fetch("https://firestore.googleapis.com/v1/projects/v-ea-fb4c4/databases/(default)/documents:runQuery", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + jeton, "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId }], select: { fields: ["displayName", "shopName", "city", "address.city"].map((fieldPath) => ({ fieldPath })) } } }),
+    signal: AbortSignal.timeout(20000)
+  });
+  if (!r.ok) throw Object.assign(new Error(collectionId), { status: r.status });
+  return (await r.json()).filter((l) => l.document).map(({ document: d }) => {
+    const f = d.fields || {};
+    return {
+      id: d.name.split("/").pop(),
+      nom: f.shopName?.stringValue || f.displayName?.stringValue || "Sans nom",
+      ville: f.address?.mapValue?.fields?.city?.stringValue || f.city?.stringValue || ""
+    };
+  });
+}
+
+function dessiner() {
+  const q = simple($("recherche").value.trim());
+  $("onglets").innerHTML = TYPES.map(([, nom], i) => `<button type="button" class="t${i}" data-i="${i}" aria-pressed="${i === choisi}"><b>${groupes[i].length}</b>${nom}</button>`).join("");
+  $("colonnes").innerHTML = TYPES.map(([, nom], i) => {
+    const liste = groupes[i].filter((u) => simple(`${u.nom} ${u.ville} ${u.id}`).includes(q));
+    const lignes = liste.slice(0, MAX).map((u) => `<li><span class="lettre">${esc(u.nom.charAt(0).toUpperCase())}</span><div><b>${esc(u.nom)}</b><small>${esc(u.ville || "Ville inconnue")} · ${esc(u.id)}</small></div></li>`).join("");
+    const suite = liste.length > MAX ? `<p class="mut">${MAX} affichés sur ${liste.length} : précisez la recherche.</p>` : "";
+    return `<section class="carte t${i}" ${i === choisi ? "" : "hidden"}><h2>${nom} (${liste.length})</h2><ul>${lignes || "<li>Aucun compte.</li>"}</ul>${suite}</section>`;
+  }).join("");
+}
+$("recherche").oninput = dessiner;
+$("onglets").onclick = (e) => {
+  const b = e.target.closest("button");
+  if (b) { choisi = Number(b.dataset.i); dessiner(); }
+};
+
+const stop = onAuthStateChanged(getAuth(app), async (u) => {
+  stop();
+  if (u?.email !== ADMIN) return location.replace("index.html");
+  try {
+    const jeton = await u.getIdToken();
+    const [a, v, vc] = await Promise.all(TYPES.map(([c]) => lire(c, jeton)));
+    // Une personne = un seul type, comme sur l'accueil : vendeur-client, puis vendeur, puis acheteur
+    const vus = new Set();
+    const uniques = (liste) => liste.filter((x) => !vus.has(x.id) && vus.add(x.id)).sort((x, y) => x.nom.localeCompare(y.nom));
+    const c = uniques(vc), b = uniques(v);
+    groupes = [uniques(a), b, c];
+    $("total").textContent = `${vus.size} compte(s) au total`;
+    dessiner();
+  } catch (e) {
+    console.error(e);
+    $("total").textContent = "";
+    $("statut").textContent = e.status === 403 ? "Accès refusé : vérifiez vos règles Firestore." : "Chargement impossible. Vérifiez votre connexion.";
+  }
+});
+</script>
+<script type="module" src="badges.js"></script>
+</body>
+</html>

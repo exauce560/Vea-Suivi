@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1546b8">
+<title>Vea suivi - Connexion</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--encre:#0b1633;--vea:#1d5fe0;--nuit:#1546b8;--point:#ff6b3d;--vert:#27a862;--fond:#f4f7ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Bricolage Grotesque",system-ui,sans-serif;color:var(--encre);background:var(--fond);
+  min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+
+/* Bandeau de marque */
+.marque{position:relative;overflow:hidden;color:#fff;background:linear-gradient(155deg,var(--vea),var(--nuit));
+  padding:calc(32px + env(safe-area-inset-top)) 24px 112px}
+.marque::after{content:"";position:absolute;width:280px;height:280px;right:-130px;bottom:-130px;border-radius:50%;
+  border:44px solid rgba(255,255,255,.09)}
+.logo{font-size:clamp(3.2rem,17vw,5rem);font-weight:800;line-height:.9;letter-spacing:-.04em}
+.logo i{display:inline-block;width:.2em;height:.2em;margin-left:.04em;border-radius:50%;background:var(--point)}
+.slogan{margin-top:16px;font-size:1.05rem;max-width:26ch;line-height:1.45}
+
+/* Zone de connexion */
+main{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:0 24px calc(24px + env(safe-area-inset-bottom))}
+.portrait{position:relative;z-index:1;width:160px;height:160px;margin-top:-80px;padding:7px;border-radius:50%;
+  background:conic-gradient(var(--vea),#7a4fe0,var(--vert),var(--point),var(--vea));box-shadow:0 14px 32px rgba(21,70,184,.25)}
+.portrait span{display:grid;place-items:center;width:100%;height:100%;overflow:hidden;border-radius:50%;
+  background:#d6e6ff;border:5px solid var(--fond);font-size:2.4rem;font-weight:800;color:var(--vea)}
+.portrait img{width:100%;height:100%;object-fit:cover}
+h1{margin-top:24px;font-size:clamp(1.8rem,7vw,2.4rem);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.aide{margin-top:10px;color:#4a5578;line-height:1.5;max-width:32ch}
+button{width:100%;max-width:340px;min-height:56px;margin-top:28px;border:0;border-radius:16px;cursor:pointer;
+  font:inherit;font-weight:800;font-size:1.05rem;color:#fff;background:var(--encre);transition:background .2s,transform .1s}
+button:hover:enabled{background:var(--vea)}
+button:active:enabled{transform:scale(.98)}
+button:focus-visible{outline:3px solid var(--point);outline-offset:3px}
+button:disabled{opacity:.55;cursor:wait}
+#message{min-height:1.5em;margin-top:14px;font-weight:500;color:#b3261e}
+footer{margin-top:auto;padding-top:24px;font-size:.85rem;color:#4a5578}
+
+/* Grand écran : deux colonnes */
+@media (min-width:900px){
+  body{display:grid;grid-template-columns:1.1fr 1fr}
+  .marque{display:flex;flex-direction:column;justify-content:center;padding:64px clamp(40px,6vw,110px)}
+  .marque::after{width:620px;height:620px;right:-260px;bottom:-260px;border-width:90px}
+  .logo{font-size:clamp(5rem,9vw,9rem)}
+  .slogan{margin-top:28px;font-size:1.35rem}
+  main{justify-content:center;padding:48px;position:relative}
+  .portrait{width:190px;height:190px;margin-top:0}
+  footer{position:absolute;bottom:24px}
+}
+@media (prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<section class="marque">
+  <p class="logo">Vea<br>suivi<i></i></p>
+  <p class="slogan">Tout ce qui se passe sur Vea Market, au même endroit.</p>
+</section>
+
+<main>
+  <div class="portrait"><span><img src="photo.jpeg" alt="Photo de Mr. Exauce" onerror="this.replaceWith('E')"></span></div>
+  <h1>Bienvenue, Mr. Exauce</h1>
+  <p class="aide">Connectez-vous avec votre compte Google administrateur.</p>
+  <button type="button" id="bouton" disabled>Continuer avec Google</button>
+  <p id="message" role="alert"></p>
+  <footer>Vea © 2026</footer>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCY5GYE-TeUEVu6rkYQcwIkELmTM-mPZEc",
+  authDomain: "v-ea-fb4c4.firebaseapp.com",
+  projectId: "v-ea-fb4c4",
+  storageBucket: "v-ea-fb4c4.firebasestorage.app",
+  messagingSenderId: "357462139035",
+  appId: "1:357462139035:web:7aa2ee50350d88a843a63e",
+  measurementId: "G-WEG1X65STP"
+};
+const EMAIL_ADMIN = "exaucekabule2@gmail.com";
+const auth = getAuth(initializeApp(firebaseConfig));
+const bouton = document.getElementById("bouton");
+const message = document.getElementById("message");
+
+// Déjà connecté avec le bon compte : on va directement à l'accueil
+onAuthStateChanged(auth, (u) => {
+  if (u?.email === EMAIL_ADMIN) location.replace("acceuil.html");
+  else bouton.disabled = false;
+});
+
+bouton.addEventListener("click", async () => {
+  message.textContent = "";
+  bouton.disabled = true;
+  bouton.textContent = "Connexion en cours...";
+  try {
+    const google = new GoogleAuthProvider();
+    google.setCustomParameters({ prompt: "select_account" });
+    const res = await signInWithPopup(auth, google);
+    if (res.user.email !== EMAIL_ADMIN) {
+      await signOut(auth);
+      message.textContent = "Ce compte Google n'est pas autorisé.";
+    }
+  } catch (e) {
+    console.error(e);
+    message.textContent =
+      e.code === "auth/popup-blocked" ? "Autorisez les fenêtres contextuelles pour ce site."
+      : e.code === "auth/popup-closed-by-user" ? "Connexion annulée."
+      : e.code === "auth/unauthorized-domain" ? "Ce domaine n'est pas autorisé dans Firebase."
+      : "Connexion impossible. Vérifiez votre internet.";
+  }
+  bouton.disabled = false;
+  bouton.textContent = "Continuer avec Google";
+});
+</script>
+</body>
+</html>

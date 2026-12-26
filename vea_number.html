@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Users - Vea suivi</title>
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --texte: #000000;
+      --vea: #1d5fe0;
+      --point: #ff6b3d;
+      --vert: #27a862;
+      --vert-leger: #dff5e8;
+      --bleu-leger: #d6e6ff;
+      --orange-leger: #ffe6dc;
+      --violet: #7a4fe0;
+      --violet-leger: #ebe3ff;
+      --bordure: #b9cff5;
+      --ombre: 0 6px 18px rgba(29, 95, 224, .16);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      font-family: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--texte);
+      min-height: 100vh;
+      background:
+        radial-gradient(70% 45% at 90% 4%, var(--bleu-leger) 0%, transparent 70%),
+        radial-gradient(60% 40% at 5% 100%, #cfe0ff 0%, transparent 70%),
+        #ffffff;
+      padding: 20px;
+    }
+    .page { max-width: 460px; margin: 0 auto; }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--vea); outline-offset: 3px; }
+    svg { display: block; }
+
+    header { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+    h1 { font-size: 1.6rem; margin: 0; letter-spacing: -0.02em; }
+    h1 .vea { color: var(--vea); }
+    h1 .point { color: var(--point); }
+
+    .rond {
+      display: grid; place-items: center; flex: none;
+      width: 48px; height: 48px; border-radius: 50%;
+      background: var(--bg, var(--bleu-leger));
+      color: var(--fg, var(--vea));
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 2px var(--bordure);
+    }
+    .rond svg { width: 22px; height: 22px; }
+    .rond:hover { filter: brightness(.96); }
+
+    .total { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+    .compteur { font-size: clamp(2.4rem, 12vw, 3.2rem); font-weight: 700; letter-spacing: .06em; color: var(--vert); line-height: 1; }
+    .compteur .zeros { opacity: .35; }
+    .compteur small { display: block; letter-spacing: 0; font-size: .85rem; font-weight: 500; color: var(--texte); margin-top: 4px; }
+
+    .liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+    .carte {
+      display: flex; align-items: center; gap: 12px;
+      background: #ffffff; border: 0; border-radius: 18px;
+      padding: 12px 14px; box-shadow: var(--ombre);
+    }
+    .rang { width: 22px; flex: none; text-align: center; font-size: .8rem; font-weight: 700; color: var(--vea); }
+    .avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex: none;
+      background: var(--bleu-leger); display: grid; place-items: center; font-weight: 700; color: var(--vea); }
+    .infos { min-width: 0; }
+    .nom { font-weight: 700; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .id { display: block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .72rem;
+      color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .type { display: inline-block; margin-top: 4px; font-size: .74rem; font-weight: 500; padding: 2px 9px; border-radius: 10px; }
+    .t-acheteur { background: var(--bleu-leger); color: var(--vea); }
+    .t-vendeur { background: var(--orange-leger); color: #b4421c; }
+    .t-vendeur_client { background: var(--violet-leger); color: var(--violet); }
+
+    #plus { display: block; margin: 20px auto 0; font: inherit; font-weight: 700; color: var(--vea);
+      background: #fff; border: 0; border-radius: 12px; padding: 12px 22px; box-shadow: var(--ombre); cursor: pointer; }
+    #plus[hidden] { display: none; }
+    #plus:disabled { opacity: .6; cursor: wait; }
+    #statut { text-align: center; font-size: .85rem; min-height: 1.3em; margin: 16px 0; color: #b3261e; }
+    footer { text-align: center; font-weight: 700; padding: 8px 0 4px; }
+    footer .vea { color: var(--vea); }
+  </style>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="vea.css">
+</head>
+<body>
+  <div class="page">
+    <header>
+      <a class="rond" href="acceuil.html" aria-label="Retour">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+      </a>
+      <h1><span class="vea">Users</span><span class="point">.</span></h1>
+    </header>
+
+    <section class="total">
+      <div class="compteur">
+        <span id="compteur"><span class="zeros">0000</span>0</span>
+        <small>comptes sur Vea</small>
+      </div>
+      <a class="rond" href="types.html" aria-label="Types de comptes" style="--bg:var(--vert-leger);--fg:var(--vert)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+      </a>
+    </section>
+
+    <ul class="liste" id="liste"><li>Chargement...</li></ul>
+    <button id="plus" type="button" hidden>Voir plus</button>
+
+    <p id="statut" role="status"></p>
+    <footer><span class="vea">Vea</span> © 2026</footer>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCY5GYE-TeUEVu6rkYQcwIkELmTM-mPZEc",
+      authDomain: "v-ea-fb4c4.firebaseapp.com",
+      projectId: "v-ea-fb4c4",
+      storageBucket: "v-ea-fb4c4.firebasestorage.app",
+      messagingSenderId: "357462139035",
+      appId: "1:357462139035:web:7aa2ee50350d88a843a63e",
+      measurementId: "G-WEG1X65STP"
+    };
+
+    // collection -> type affiché
+    const COLLECTIONS = { acheteurs: "acheteur", vendeurs: "vendeur", vendeurs_clients: "vendeur_client" };
+    const TYPES = { acheteur: "Acheteur", vendeur: "Vendeur", vendeur_client: "Vendeur-client" };
+    const PAGE = 20;
+    const CLE_CACHE = "vea_users";
+
+    const $ = (id) => document.getElementById(id);
+    const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    const app = initializeApp(firebaseConfig);
+    const BASE = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
+
+    let jeton;
+    let tous = [];
+    let premier = true;
+    const etat = {};     // curseur de chaque collection
+    const photos = {};   // nom complet du document -> photo (chargée à la demande)
+
+    // ---------- Accès rapide à Firestore (API REST) ----------
+    async function appeler(url, corps) {
+      const r = await fetch(url, {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + jeton, "Content-Type": "application/json" },
+        body: JSON.stringify(corps),
+        signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined
+      });
+      if (!r.ok) { const e = new Error("http"); e.status = r.status; throw e; }
+      return r.json();
+    }
+
+    async function compter(collectionId) {
+      const r = await appeler(`${BASE}:runAggregationQuery`, { structuredAggregationQuery: {
+        aggregations: [{ alias: "n", count: {} }],
+        structuredQuery: { from: [{ collectionId }] }
+      } });
+      return Number(r[0]?.result?.aggregateFields?.n?.integerValue ?? 0);
+    }
+
+    // Une page d'une collection : du plus récent au plus ancien, SANS photo
+    async function page(collectionId, apres) {
+      const q = {
+        from: [{ collectionId }],
+        select: { fields: ["displayName", "shopName", "createdAt"].map((fieldPath) => ({ fieldPath })) },
+        orderBy: [{ field: { fieldPath: "createdAt" }, direction: "DESCENDING" }],
+        limit: PAGE
+      };
+      if (apres) q.startAt = { values: [{ timestampValue: apres }], before: false };
+      const r = await appeler(`${BASE}:runQuery`, { structuredQuery: q });
+      return r.filter((l) => l.document).map((l) => {
+        const f = l.document.fields || {};
+        const type = COLLECTIONS[collectionId];
+        const nom = type === "acheteur" ? f.displayName?.stringValue : (f.shopName?.stringValue || f.displayName?.stringValue);
+        return {
+          n: l.document.name, id: l.document.name.split("/").pop(), type,
+          nom: nom || "Sans nom",
+          cree: f.createdAt?.timestampValue || ""
+        };
+      });
+    }
+
+    // ---------- Affichage ----------
+    function afficherNombre(n) {
+      const texte = String(n).padStart(5, "0");
+      const zeros = texte.match(/^0*/)[0].slice(0, 4);
+      $("compteur").innerHTML = `<span class="zeros">${zeros}</span>${texte.slice(zeros.length)}`;
+    }
+
+    function avatar(u) {
+      const photo = photos[u.n];
+      return photo
+        ? `<img class="avatar" src="${echapper(photo)}" alt="">`
+        : `<span class="avatar">${echapper(u.nom).charAt(0).toUpperCase()}</span>`;
+    }
+
+    function afficher() {
+      if (!tous.length) { $("liste").innerHTML = "<li>Aucun utilisateur.</li>"; return; }
+      $("liste").innerHTML = tous.map((u, i) => `
+        <li class="carte" data-n="${echapper(u.n)}"><span class="rang">${i + 1}</span>${avatar(u)}
+          <div class="infos"><span class="nom">${echapper(u.nom)}</span>
+          <span class="id">ID : ${echapper(u.id)}</span>
+          <span class="type t-${u.type}">${TYPES[u.type]}</span></div></li>`).join("");
+      $("plus").hidden = Object.keys(COLLECTIONS).every((c) => etat[c]?.fini);
+      // les photos se chargent seulement pour les cartes qui deviennent visibles
+      document.querySelectorAll(".carte").forEach((li) => {
+        if (!(li.dataset.n in photos)) observateur.observe(li);
+      });
+    }
+
+    // ---------- Photos à la demande (une seule requête groupée pour les cartes visibles) ----------
+    const attente = new Set();
+    let minuteurPhotos;
+    const observateur = new IntersectionObserver((entrees) => {
+      entrees.forEach((e) => {
+        if (!e.isIntersecting) return;
+        observateur.unobserve(e.target);
+        if (!(e.target.dataset.n in photos)) attente.add(e.target.dataset.n);
+      });
+      clearTimeout(minuteurPhotos);
+      minuteurPhotos = setTimeout(chargerPhotos, 150);
+    }, { rootMargin: "200px" });
+
+    async function chargerPhotos() {
+      const noms = [...attente];
+      attente.clear();
+      for (let i = 0; i < noms.length; i += 15) {
+        const lot = noms.slice(i, i + 15);
+        try {
+          const r = await appeler(`${BASE}:batchGet`, { documents: lot, mask: { fieldPaths: ["photoUrl"] } });
+          r.forEach((x) => { if (x.found) photos[x.found.name] = x.found.fields?.photoUrl?.stringValue || ""; });
+        } catch (_) { /* on réessaiera au prochain affichage */ }
+        lot.forEach((n) => {
+          if (!(n in photos)) return;
+          const li = document.querySelector(`[data-n="${CSS.escape(n)}"]`);
+          if (li && photos[n]) {
+            const img = new Image();
+            img.className = "avatar"; img.alt = ""; img.src = photos[n];
+            li.querySelector(".avatar").replaceWith(img);
+          }
+        });
+      }
+    }
+
+    // ---------- Chargement des pages ----------
+    async function chargerPlus() {
+      $("plus").disabled = true;
+      try {
+        const lots = await Promise.all(Object.keys(COLLECTIONS).map(async (c) => {
+          const e = (etat[c] ||= { dernier: "", fini: false });
+          if (e.fini) return [];
+          const liste = await page(c, e.dernier);
+          if (liste.length < PAGE) e.fini = true;
+          if (liste.length) e.dernier = liste[liste.length - 1].cree;
+          return liste;
+        }));
+        tous = (premier ? [] : tous).concat(lots.flat()).sort((a, b) => Date.parse(b.cree) - Date.parse(a.cree));
+        premier = false;
+        afficher();
+        $("statut").textContent = "";
+      } catch (e) {
+        console.error(e);
+        $("statut").textContent = e.status === 403
+          ? "Accès refusé : vérifie tes règles Firestore et ton compte admin."
+          : "Impossible de lire Firebase. Vérifie ta connexion.";
+      } finally {
+        $("plus").disabled = false;
+      }
+    }
+
+    // ---------- Cache : affichage immédiat à la visite suivante ----------
+    function lireCache() { try { return JSON.parse(localStorage.getItem(CLE_CACHE)); } catch (_) { return null; } }
+    function ecrireCache(total) {
+      try { localStorage.setItem(CLE_CACHE, JSON.stringify({ total, items: tous.slice(0, 30) })); } catch (_) {}
+    }
+
+    async function demarrer() {
+      const cache = lireCache();
+      if (cache) { afficherNombre(cache.total); tous = cache.items; afficher(); }
+
+      const user = await new Promise((ok) => {
+        const off = onAuthStateChanged(getAuth(app), (u) => { off(); ok(u); });
+      });
+      if (!user) { location.href = "index.html"; return; }
+      jeton = await user.getIdToken();
+
+      $("plus").addEventListener("click", chargerPlus);
+
+      // Total et liste partent en même temps
+      const total = Promise.all(Object.keys(COLLECTIONS).map(compter))
+        .then((n) => { const t = n.reduce((s, x) => s + x, 0); afficherNombre(t); return t; })
+        .catch(() => cache?.total ?? 0);
+      await chargerPlus();
+      ecrireCache(await total);
+    }
+    demarrer();
+  </script>
+</body>
+</html>
