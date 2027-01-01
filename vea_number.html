@@ -70,7 +70,8 @@
     .rang { width: 22px; flex: none; text-align: center; font-size: .8rem; font-weight: 700; color: var(--vea); }
     .avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex: none;
       background: var(--bleu-leger); display: grid; place-items: center; font-weight: 700; color: var(--vea); }
-    .infos { min-width: 0; }
+    .infos { min-width: 0; flex: 1; }
+    .gerer { flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--bleu-leger); color: var(--vea); font-size: 1.3rem; cursor: pointer; }
     .nom { font-weight: 700; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .id { display: block; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .72rem;
       color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -139,6 +140,8 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    import { ouvrirCompte } from "./moderation.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCY5GYE-TeUEVu6rkYQcwIkELmTM-mPZEc",
@@ -231,13 +234,27 @@
         <li class="carte" data-n="${echapper(u.n)}"><span class="rang">${i + 1}</span>${avatar(u)}
           <div class="infos"><span class="nom">${echapper(u.nom)}</span>
           <span class="id">ID : ${echapper(u.id)}</span>
-          <span class="type t-${u.type}">${TYPES[u.type]}</span></div></li>`).join("");
+          <span class="type t-${u.type}">${TYPES[u.type]}</span></div>
+          <button type="button" class="gerer" data-id="${echapper(u.id)}" aria-label="Gérer ce compte">⋮</button></li>`).join("");
       $("plus").hidden = Object.keys(COLLECTIONS).every((c) => etat[c]?.fini);
       // les photos se chargent seulement pour les cartes qui deviennent visibles
       document.querySelectorAll(".carte").forEach((li) => {
         if (!(li.dataset.n in photos)) observateur.observe(li);
       });
     }
+
+    // ---------- Suspendre / réactiver / supprimer ----------
+    $("liste").addEventListener("click", (e) => {
+      const b = e.target.closest(".gerer");
+      if (!b) return;
+      const compte = tous.find((x) => x.id === b.dataset.id);
+      if (!compte) return;
+      ouvrirCompte(compte.id, compte.nom, (action) => {
+        if (action !== "supprime") return;
+        localStorage.removeItem(CLE_CACHE);
+        location.reload();
+      });
+    });
 
     // ---------- Photos à la demande (une seule requête groupée pour les cartes visibles) ----------
     const attente = new Set();

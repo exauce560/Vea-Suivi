@@ -1,7 +1,8 @@
 // Vea suivi : signalements (carte sur l'accueil, liste sur vea_number.html)
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, query, where, onSnapshot, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, query, where, onSnapshot, doc, getDoc, getDocs, updateDoc,
+  writeBatch, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app = getApps().length ? getApp() : initializeApp({
   apiKey: "AIzaSyCY5GYE-TeUEVu6rkYQcwIkELmTM-mPZEc",
@@ -11,6 +12,8 @@ const app = getApps().length ? getApp() : initializeApp({
 const db = getFirestore(app);
 const ADMIN = "exaucekabule2@gmail.com";
 const SITE = "https://vea-market.duckdns.org";
+// ⚠️ Mets ici l'adresse de ton Worker Cloudflare (cloudinary-worker.js)
+const WORKER = "https://vea-cloudinary.TON-COMPTE.workers.dev";
 const MOTIFS = { arnaque: "Arnaque ou faux paiement", inapproprie: "Contenu inapproprié", interdit: "Produit interdit", faux: "Fausse annonce", usurpation: "Usurpation d'identité", autre: "Autre" };
 const DRAPEAU = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg>`;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -35,9 +38,12 @@ style.textContent = `
 .sg-item,.sg-vide{background:var(--carte);color:var(--tx);border:1px solid var(--bord);border-radius:18px;padding:14px;box-shadow:var(--ombre)}
 .sg-item{border-left:5px solid var(--rose);display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
 .sg-item small{color:var(--mut)}
-.sg-actions{display:flex;gap:8px;margin-top:auto;padding-top:6px}
-.sg-actions a,.sg-actions button{flex:1;text-align:center;padding:10px;border-radius:12px;border:1px solid var(--bord);background:var(--carte);color:var(--tx);font:700 .82rem inherit;font-family:inherit;cursor:pointer;text-decoration:none}
+.sg-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.sg-actions a,.sg-actions button,.sg-actions select{flex:1;text-align:center;padding:10px;border-radius:12px;border:1px solid var(--bord);background:var(--carte);color:var(--tx);font:700 .82rem inherit;font-family:inherit;cursor:pointer;text-decoration:none}
 .sg-actions button{background:var(--tx);color:var(--carte)}
+.sg-actions .sg-rouge{flex-basis:100%;background:#dc2626;border-color:#dc2626;color:#fff}
+.sg-actions .sg-orange{background:#ea580c;border-color:#ea580c;color:#fff}
+.sg-actions button:disabled{opacity:.5;cursor:wait}
 @media(max-width:959px){.sg-carte{gap:12px;padding:12px;border-radius:16px}.sg-ico{width:42px;height:42px}.sg-ico svg{width:20px;height:20px}.sg-txt b{font-size:.92rem}}`;
 document.head.appendChild(style);
 
@@ -71,13 +77,16 @@ async function nomDe(col, id) {
 }
 
 let version = 0;
+const signalements = new Map();
 async function dessiner(docs) {
   const v = ++version;
   const cartes = await Promise.all(docs.map(async (d) => {
     const s = d.data();
+    signalements.set(d.id, { id: d.id, ...s });
     const vendeur = (await nomDe("vendeurs", s.vendeurId)) || (await nomDe("vendeurs_clients", s.vendeurId)) || "Compte introuvable";
     const article = s.type === "article" ? (await nomDe("produits", s.cibleId)) || "Article supprimé" : "";
     const date = s.createdAt ? s.createdAt.toDate().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "";
+    const jours = [1, 3, 7, 15, 30, 90].map((n) => `<option value="${n}"${n === 7 ? " selected" : ""}>${n} jour${n > 1 ? "s" : ""}</option>`).join("");
     return `<article class="sg-item">
       <small>${s.type === "article" ? "Article" : "Compte"} · ${esc(date)}</small>
       <b>${esc(article || vendeur)}</b>
@@ -86,19 +95,74 @@ async function dessiner(docs) {
       ${s.detail ? `<small>« ${esc(s.detail)} »</small>` : ""}
       <div class="sg-actions">
         <a target="_blank" rel="noopener" href="${SITE}/${s.type === "article" ? "article.html?id=" : "visit-visit-v.html?vendeurId="}${encodeURIComponent(s.cibleId)}">Voir</a>
-        <button data-id="${esc(d.id)}">Marquer traité</button>
+        <button data-act="traiter" data-id="${esc(d.id)}">Marquer traité</button>
+        ${s.type === "article" ? `<button class="sg-rouge" data-act="supprimer" data-id="${esc(d.id)}">Supprimer l'article</button>` : ""}
+        <select aria-label="Durée de la suspension">${jours}</select>
+        <button class="sg-orange" data-act="suspendre" data-id="${esc(d.id)}">${s.type === "article" ? "Suspendre le vendeur" : "Suspendre le compte"}</button>
       </div></article>`;
   }));
   if (v !== version) return;
   liste.innerHTML = cartes.join("") || `<p class="sg-vide">Aucun signalement à traiter.</p>`;
 }
 
+const traiter = (id) => updateDoc(doc(db, "signalements", id), { statut: "traite" });
+
+async function supprimerArticle(s) {
+  const ref = doc(db, "produits", s.cibleId);
+  const snap = await getDoc(ref);
+  if (!snap.exists()) { await traiter(s.id); alert("Cet article n'existe déjà plus."); return; }
+  const p = snap.data();
+  if (!confirm(`Supprimer définitivement « ${p.nom || "cet article"} » et ses photos ?`)) return;
+
+  // 1) Les photos dans Cloudinary (si ça échoue, on ne supprime rien)
+  const urls = [...new Set([...(p.images || []), p.image].filter((u) => typeof u === "string" && u.includes("res.cloudinary.com")))];
+  if (urls.length) {
+    const r = await fetch(WORKER, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + await getAuth(app).currentUser.getIdToken() },
+      body: JSON.stringify({ urls })
+    });
+    if (!r.ok) throw new Error("Cloudinary : " + (await r.text()));
+  }
+
+  // 2) L'article, l'avis au vendeur et les signalements liés, en une seule fois
+  const lies = await getDocs(query(collection(db, "signalements"), where("cibleId", "==", s.cibleId)));
+  const lot = writeBatch(db);
+  lot.delete(ref);
+  lot.set(doc(collection(db, "avis")), {
+    uid: p.vendeurId, type: "article_supprime", nom: p.nom || p.type || "Article",
+    motif: MOTIFS[s.motif] || s.motif, lu: false, createdAt: serverTimestamp()
+  });
+  lies.forEach((d) => lot.update(d.ref, { statut: "traite" }));
+  await lot.commit();
+}
+
+async function suspendre(s, jours) {
+  const uid = s.type === "article" ? s.vendeurId : s.cibleId;
+  if (!confirm(`Suspendre ce compte pendant ${jours} jour(s) ?`)) return;
+  const lot = writeBatch(db);
+  lot.set(doc(db, "suspensions", uid), {
+    suspendu: true, jours, motif: MOTIFS[s.motif] || s.motif,
+    jusqua: Timestamp.fromMillis(Date.now() + jours * 864e5), createdAt: serverTimestamp()
+  });
+  lot.update(doc(db, "signalements", s.id), { statut: "traite" });
+  await lot.commit();
+  alert("Compte suspendu.");
+}
+
 liste?.addEventListener("click", async (e) => {
-  const b = e.target.closest("button[data-id]");
+  const b = e.target.closest("button[data-act]");
   if (!b) return;
+  const s = signalements.get(b.dataset.id);
   b.disabled = true;
-  try { await updateDoc(doc(db, "signalements", b.dataset.id), { statut: "traite" }); }
-  catch (err) { console.error(err); b.disabled = false; b.textContent = "Échec, réessayer"; }
+  try {
+    if (b.dataset.act === "traiter") await traiter(s.id);
+    else if (b.dataset.act === "supprimer") await supprimerArticle(s);
+    else await suspendre(s, Number(b.closest(".sg-actions").querySelector("select").value));
+  } catch (err) {
+    console.error(err);
+    alert("Échec : " + err.message);
+  } finally { b.disabled = false; }
 });
 
 let premier = true;
