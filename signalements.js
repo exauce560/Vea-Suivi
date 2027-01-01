@@ -13,7 +13,7 @@ const db = getFirestore(app);
 const ADMIN = "exaucekabule2@gmail.com";
 const SITE = "https://vea-market.duckdns.org";
 // ⚠️ Mets ici l'adresse de ton Worker Cloudflare (cloudinary-worker.js)
-const WORKER = "https://vea-cloudinary.TON-COMPTE.workers.dev";
+const WORKER = "https://vea-cloudinary.vea-payment.workers.dev";
 const MOTIFS = { arnaque: "Arnaque ou faux paiement", inapproprie: "Contenu inapproprié", interdit: "Produit interdit", faux: "Fausse annonce", usurpation: "Usurpation d'identité", autre: "Autre" };
 const DRAPEAU = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg>`;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

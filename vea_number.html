@@ -22,6 +22,11 @@
       --violet-leger: #ebe3ff;
       --bordure: #b9cff5;
       --ombre: 0 6px 18px rgba(29, 95, 224, .16);
+      --rose: #e11d48;
+      --carte: #ffffff;
+      --tx: #000000;
+      --mut: #475569;
+      --bord: #b9cff5;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; }
@@ -37,7 +42,10 @@
     }
     .page { max-width: 460px; margin: 0 auto; }
     a { color: inherit; text-decoration: none; }
-    a:focus-visible, button:focus-visible { outline: 3px solid var(--vea); outline-offset: 3px; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--vea);
+      outline-offset: 2px;
+    }
     svg { display: block; }
 
     header { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
@@ -60,6 +68,125 @@
     .compteur { font-size: clamp(2.4rem, 12vw, 3.2rem); font-weight: 700; letter-spacing: .06em; color: var(--vert); line-height: 1; }
     .compteur .zeros { opacity: .35; }
     .compteur small { display: block; letter-spacing: 0; font-size: .85rem; font-weight: 500; color: var(--texte); margin-top: 4px; }
+
+    /* ===== Signalements dans vea_number.html ===== */
+    .sg-section {
+      margin-bottom: 24px;
+      scroll-margin-top: 12px;
+    }
+    .sg-section h2 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      color: var(--tx, var(--texte));
+    }
+    .sg-section h2 svg {
+      width: 20px;
+      height: 20px;
+      color: var(--rose, #e11d48);
+      flex: none;
+    }
+    .sg-badge-titre {
+      margin-left: auto;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: .78rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .sg-liste {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1fr;
+    }
+    .sg-item, .sg-vide {
+      background: var(--carte, #ffffff);
+      color: var(--tx, var(--texte));
+      border: 1px solid var(--bord, var(--bordure));
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--ombre);
+    }
+    .sg-item {
+      border-left: 5px solid var(--rose, #e11d48);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-wrap: anywhere;
+    }
+    .sg-item small {
+      color: var(--mut, #475569);
+      font-size: .8rem;
+    }
+    .sg-duree-ligne {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+    .sg-duree-ligne label {
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--mut, #475569);
+    }
+    .sg-duree-ligne input[type="number"],
+    .sg-duree-ligne select {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--bord, var(--bordure));
+      background: var(--bleu-leger, #d6e6ff);
+      color: var(--texte);
+      font: 700 .82rem/1.2 inherit;
+    }
+    .sg-duree-ligne input[type="number"] {
+      width: 82px;
+      background: #ffffff;
+    }
+    .sg-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      align-items: center;
+    }
+    .sg-actions a,
+    .sg-actions button {
+      flex: 1 1 calc(50% - 4px);
+      min-width: 120px;
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--bord, var(--bordure));
+      background: var(--vea, #1d5fe0);
+      color: #ffffff;
+      font: 700 .82rem/1.2 inherit;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .sg-actions a {
+      background: var(--carte, #ffffff);
+      color: var(--texte);
+    }
+    .sg-actions .sg-rouge {
+      flex: 1 1 100%;
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+    .sg-actions .sg-orange {
+      flex: 1 1 100%;
+      background: #ea580c;
+      border-color: #ea580c;
+      color: #ffffff;
+    }
+    .sg-actions button:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
 
     .liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
     .carte {
@@ -93,17 +220,12 @@
 <!-- VEA SUIVI - FAVICON -->
 <link rel="icon" type="image/png" sizes="96x96"
       href="/Vea-Suivi/favicon-96x96.png">
-
 <link rel="icon" type="image/svg+xml"
       href="/Vea-Suivi/favicon.svg">
-
 <link rel="shortcut icon"
       href="/Vea-Suivi/favicon.ico">
-
 <link rel="apple-touch-icon" sizes="180x180"
       href="/Vea-Suivi/apple-touch-icon.png">
-
-<!-- MANIFEST -->
 <link rel="manifest"
       href="/Vea-Suivi/site.webmanifest">
 
@@ -119,6 +241,17 @@
       </a>
       <h1><span class="vea">Users</span><span class="point">.</span></h1>
     </header>
+
+    <section class="sg-section" id="signalements">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></svg>
+        <span>Signalements</span>
+        <span class="sg-badge-titre" id="sgCompteur" hidden>0</span>
+      </h2>
+      <div class="sg-liste" id="sgListe">
+        <p class="sg-vide">Chargement des signalements...</p>
+      </div>
+    </section>
 
     <section class="total">
       <div class="compteur">
@@ -138,9 +271,12 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
+    import {
+      getFirestore, collection, query, where, onSnapshot,
+      doc, getDoc, getDocs, updateDoc, writeBatch, serverTimestamp, Timestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { ouvrirCompte } from "./moderation.js";
 
     const firebaseConfig = {
@@ -153,7 +289,18 @@
       measurementId: "G-WEG1X65STP"
     };
 
-    // collection -> type affiché
+    const ADMIN = "exaucekabule2@gmail.com";
+    const SITE = "https://vea-market.duckdns.org";
+    const WORKER = "https://vea-cloudinary.vea-payment.workers.dev";
+    const MOTIFS = {
+      arnaque: "Arnaque ou faux paiement",
+      inapproprie: "Contenu inapproprié",
+      interdit: "Produit interdit",
+      faux: "Fausse annonce",
+      usurpation: "Usurpation d'identité",
+      autre: "Autre"
+    };
+
     const COLLECTIONS = { acheteurs: "acheteur", vendeurs: "vendeur", vendeurs_clients: "vendeur_client" };
     const TYPES = { acheteur: "Acheteur", vendeur: "Vendeur", vendeur_client: "Vendeur-client" };
     const PAGE = 20;
@@ -163,17 +310,22 @@
     const echapper = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-    const app = initializeApp(firebaseConfig);
+    const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
     const BASE = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents`;
 
     let jeton;
+    let utilisateurActuel = null;
     let tous = [];
     let premier = true;
-    const etat = {};     // curseur de chaque collection
-    const photos = {};   // nom complet du document -> photo (chargée à la demande)
+    const etat = {};
+    const photos = {};
 
     // ---------- Accès rapide à Firestore (API REST) ----------
     async function appeler(url, corps) {
+      const courant = utilisateurActuel || auth.currentUser;
+      if (courant) jeton = await courant.getIdToken();
       const r = await fetch(url, {
         method: "POST",
         headers: { "Authorization": "Bearer " + jeton, "Content-Type": "application/json" },
@@ -192,7 +344,6 @@
       return Number(r[0]?.result?.aggregateFields?.n?.integerValue ?? 0);
     }
 
-    // Une page d'une collection : du plus récent au plus ancien, SANS photo
     async function page(collectionId, apres) {
       const q = {
         from: [{ collectionId }],
@@ -214,7 +365,7 @@
       });
     }
 
-    // ---------- Affichage ----------
+    // ---------- Affichage comptes ----------
     function afficherNombre(n) {
       const texte = String(n).padStart(5, "0");
       const zeros = texte.match(/^0*/)[0].slice(0, 4);
@@ -237,13 +388,13 @@
           <span class="type t-${u.type}">${TYPES[u.type]}</span></div>
           <button type="button" class="gerer" data-id="${echapper(u.id)}" aria-label="Gérer ce compte">⋮</button></li>`).join("");
       $("plus").hidden = Object.keys(COLLECTIONS).every((c) => etat[c]?.fini);
-      // les photos se chargent seulement pour les cartes qui deviennent visibles
-      document.querySelectorAll(".carte").forEach((li) => {
-        if (!(li.dataset.n in photos)) observateur.observe(li);
-      });
+      if (jeton) {
+        document.querySelectorAll(".carte").forEach((li) => {
+          if (!(li.dataset.n in photos)) observateur.observe(li);
+        });
+      }
     }
 
-    // ---------- Suspendre / réactiver / supprimer ----------
     $("liste").addEventListener("click", (e) => {
       const b = e.target.closest(".gerer");
       if (!b) return;
@@ -256,7 +407,6 @@
       });
     });
 
-    // ---------- Photos à la demande (une seule requête groupée pour les cartes visibles) ----------
     const attente = new Set();
     let minuteurPhotos;
     const observateur = new IntersectionObserver((entrees) => {
@@ -270,6 +420,7 @@
     }, { rootMargin: "200px" });
 
     async function chargerPhotos() {
+      if (!jeton) return;
       const noms = [...attente];
       attente.clear();
       for (let i = 0; i < noms.length; i += 15) {
@@ -277,7 +428,7 @@
         try {
           const r = await appeler(`${BASE}:batchGet`, { documents: lot, mask: { fieldPaths: ["photoUrl"] } });
           r.forEach((x) => { if (x.found) photos[x.found.name] = x.found.fields?.photoUrl?.stringValue || ""; });
-        } catch (_) { /* on réessaiera au prochain affichage */ }
+        } catch (_) {}
         lot.forEach((n) => {
           if (!(n in photos)) return;
           const li = document.querySelector(`[data-n="${CSS.escape(n)}"]`);
@@ -290,7 +441,6 @@
       }
     }
 
-    // ---------- Chargement des pages ----------
     async function chargerPlus() {
       $("plus").disabled = true;
       try {
@@ -316,10 +466,193 @@
       }
     }
 
-    // ---------- Cache : affichage immédiat à la visite suivante ----------
     function lireCache() { try { return JSON.parse(localStorage.getItem(CLE_CACHE)); } catch (_) { return null; } }
     function ecrireCache(total) {
       try { localStorage.setItem(CLE_CACHE, JSON.stringify({ total, items: tous.slice(0, 30) })); } catch (_) {}
+    }
+
+    // ---------- Signalements : affichage, suppression et suspension ----------
+    let versionSignalements = 0;
+    const signalements = new Map();
+
+    async function nomDe(col, id) {
+      if (!id) return null;
+      try {
+        const s = await getDoc(doc(db, col, id));
+        return s.exists() ? (s.data().nom || s.data().shopName || s.data().displayName || "Sans nom") : null;
+      } catch (_) { return null; }
+    }
+
+    async function dessinerSignalements(docs) {
+      const v = ++versionSignalements;
+      const badge = $("sgCompteur");
+      badge.hidden = !docs.length;
+      badge.textContent = docs.length > 99 ? "99+" : String(docs.length);
+
+      const cartes = await Promise.all(docs.map(async (d) => {
+        const s = d.data();
+        signalements.set(d.id, { id: d.id, ...s });
+        const vendeur = (await nomDe("vendeurs", s.vendeurId))
+          || (await nomDe("vendeurs_clients", s.vendeurId))
+          || "Compte introuvable";
+        const article = s.type === "article"
+          ? ((await nomDe("produits", s.cibleId)) || "Article supprimé")
+          : "";
+        const date = s.createdAt?.toDate
+          ? s.createdAt.toDate().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })
+          : "";
+        const optionsJours = [1, 3, 7, 15, 30, 90]
+          .map((n) => `<option value="${n}"${n === 7 ? " selected" : ""}>${n} jour${n > 1 ? "s" : ""}</option>`)
+          .join("");
+
+        return `
+          <article class="sg-item">
+            <small>${s.type === "article" ? "Article" : "Compte"} · ${echapper(date)}</small>
+            <b>${echapper(article || vendeur)}</b>
+            ${article ? `<small>Boutique : ${echapper(vendeur)}</small>` : ""}
+            <span>${echapper(MOTIFS[s.motif] || s.motif)}</span>
+            ${s.detail ? `<small>« ${echapper(s.detail)} »</small>` : ""}
+            <div class="sg-duree-ligne">
+              <label for="jours-${echapper(d.id)}">Suspension (jours) :</label>
+              <input id="jours-${echapper(d.id)}" type="number" min="1" max="365" value="7" aria-label="Nombre de jours libre">
+              <select aria-label="Durées rapides">${optionsJours}</select>
+            </div>
+            <div class="sg-actions">
+              <a target="_blank" rel="noopener" href="${SITE}/${s.type === "article" ? "article.html?id=" : "visit-visit-v.html?vendeurId="}${encodeURIComponent(s.cibleId)}">Voir</a>
+              <button type="button" data-act="traiter" data-id="${echapper(d.id)}">Marquer traité</button>
+              ${s.type === "article" ? `<button type="button" class="sg-rouge" data-act="supprimer" data-id="${echapper(d.id)}">Supprimer l'article</button>` : ""}
+              <button type="button" class="sg-orange" data-act="suspendre" data-id="${echapper(d.id)}">${s.type === "article" ? "Suspendre le vendeur" : "Suspendre le compte"}</button>
+            </div>
+          </article>`;
+      }));
+
+      if (v !== versionSignalements) return;
+      $("sgListe").innerHTML = cartes.join("") || `<p class="sg-vide">Aucun signalement à traiter.</p>`;
+    }
+
+    $("sgListe").addEventListener("change", (e) => {
+      const article = e.target.closest(".sg-item");
+      if (!article) return;
+      if (e.target.tagName === "SELECT") {
+        const input = article.querySelector('input[type="number"]');
+        if (input) input.value = e.target.value;
+      }
+    });
+
+    const traiterSignalement = (id) => updateDoc(doc(db, "signalements", id), { statut: "traite" });
+
+    async function supprimerArticle(s) {
+      const ref = doc(db, "produits", s.cibleId);
+      const snap = await getDoc(ref);
+      if (!snap.exists()) {
+        await traiterSignalement(s.id);
+        alert("Cet article n'existe déjà plus.");
+        return;
+      }
+      const p = snap.data();
+      if (!confirm(`Supprimer définitivement « ${p.nom || "cet article"} » et ses photos ?`)) return;
+
+      const urls = [...new Set([...(p.images || []), p.image].filter((u) => typeof u === "string" && u.includes("res.cloudinary.com")))];
+      if (urls.length) {
+        const token = await auth.currentUser.getIdToken();
+        const r = await fetch(WORKER, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify({ urls })
+        });
+        if (!r.ok) throw new Error("Cloudinary : " + (await r.text()));
+      }
+
+      const lies = await getDocs(query(collection(db, "signalements"), where("cibleId", "==", s.cibleId)));
+      const lot = writeBatch(db);
+      lot.delete(ref);
+      if (p.vendeurId) {
+        lot.set(doc(collection(db, "avis")), {
+          uid: p.vendeurId,
+          type: "article_supprime",
+          nom: p.nom || p.type || "Article",
+          motif: MOTIFS[s.motif] || s.motif,
+          lu: false,
+          createdAt: serverTimestamp()
+        });
+      }
+      lies.forEach((d) => lot.update(d.ref, { statut: "traite" }));
+      await lot.commit();
+      alert("Article et photos supprimés.");
+    }
+
+    async function suspendreCompte(s, jours) {
+      const nbJours = Math.max(1, Math.min(365, Math.floor(Number(jours) || 7)));
+      const uid = s.type === "article" ? s.vendeurId : s.cibleId;
+      if (!uid) {
+        alert("Identifiant du compte introuvable.");
+        return;
+      }
+      if (!confirm(`Suspendre ce compte pendant ${nbJours} jour(s) ?`)) return;
+
+      const lot = writeBatch(db);
+      lot.set(doc(db, "suspensions", uid), {
+        suspendu: true,
+        jours: nbJours,
+        motif: MOTIFS[s.motif] || s.motif,
+        jusqua: Timestamp.fromMillis(Date.now() + nbJours * 864e5),
+        createdAt: serverTimestamp()
+      });
+      lot.update(doc(db, "signalements", s.id), { statut: "traite" });
+      await lot.commit();
+      alert(`Compte suspendu pendant ${nbJours} jour(s).`);
+    }
+
+    $("sgListe").addEventListener("click", async (e) => {
+      const b = e.target.closest("button[data-act]");
+      if (!b) return;
+      const s = signalements.get(b.dataset.id);
+      if (!s) return;
+      const carte = b.closest(".sg-item");
+      b.disabled = true;
+      try {
+        if (b.dataset.act === "traiter") {
+          await traiterSignalement(s.id);
+        } else if (b.dataset.act === "supprimer") {
+          await supprimerArticle(s);
+        } else if (b.dataset.act === "suspendre") {
+          const inputJours = carte?.querySelector('input[type="number"]');
+          const selectJours = carte?.querySelector("select");
+          const jours = inputJours?.value || selectJours?.value || 7;
+          await suspendreCompte(s, jours);
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Échec : " + err.message);
+      } finally {
+        b.disabled = false;
+      }
+    });
+
+    function ecouterSignalements(user) {
+      if (user.email !== ADMIN) {
+        $("sgListe").innerHTML = `<p class="sg-vide">Accès réservé à l'administrateur.</p>`;
+        return;
+      }
+      let premierPassage = true;
+      onSnapshot(
+        query(collection(db, "signalements"), where("statut", "==", "nouveau")),
+        async (snap) => {
+          const tries = [...snap.docs].sort((a, b) => (b.data().createdAt?.toMillis() || 0) - (a.data().createdAt?.toMillis() || 0));
+          await dessinerSignalements(tries);
+          if (premierPassage && location.hash === "#signalements") {
+            $("signalements").scrollIntoView();
+          }
+          premierPassage = false;
+        },
+        (err) => {
+          console.error("signalements :", err);
+          $("sgListe").innerHTML = `<p class="sg-vide">Lecture impossible : vérifiez les règles Firestore.</p>`;
+        }
+      );
     }
 
     async function demarrer() {
@@ -327,14 +660,17 @@
       if (cache) { afficherNombre(cache.total); tous = cache.items; afficher(); }
 
       const user = await new Promise((ok) => {
-        const off = onAuthStateChanged(getAuth(app), (u) => { off(); ok(u); });
+        const off = onAuthStateChanged(auth, (u) => { off(); ok(u); });
       });
       if (!user) { location.href = "index.html"; return; }
+      utilisateurActuel = user;
       jeton = await user.getIdToken();
+
+      ecouterSignalements(user);
+      if (attente.size) chargerPhotos();
 
       $("plus").addEventListener("click", chargerPlus);
 
-      // Total et liste partent en même temps
       const total = Promise.all(Object.keys(COLLECTIONS).map(compter))
         .then((n) => { const t = n.reduce((s, x) => s + x, 0); afficherNombre(t); return t; })
         .catch(() => cache?.total ?? 0);
@@ -343,6 +679,5 @@
     }
     demarrer();
   </script>
-<script type="module" src="signalements.js"></script>
 </body>
 </html>
