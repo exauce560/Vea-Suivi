@@ -109,7 +109,7 @@ li b{margin-left:auto}
 
 <meta name="theme-color" content="#1546b8">
 <meta name="apple-mobile-web-app-title" content="Vea Suivi">
- <link rel="stylesheet" href="vea.css">
+<link rel="stylesheet" href="vea.css">
 </head>
 <body>
 <nav aria-label="Menu">
@@ -313,5 +313,6 @@ $("sortir2").onclick = () => $("sortir").click();
 $("sortir").onclick = () => { localStorage.removeItem(CACHE); signOut(auth); };
 window.addEventListener("online", charger);
 </script>
+<script type="module" src="signalements.js"></script>
 </body>
 </html>
