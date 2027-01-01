@@ -213,6 +213,60 @@
     #statut { text-align: center; font-size: .85rem; min-height: 1.3em; margin: 16px 0; color: #b3261e; }
     footer { text-align: center; font-weight: 700; padding: 8px 0 4px; }
     footer .vea { color: var(--vea); }
+.sus-carte {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(15, 23, 42, .45);
+    }
+    .sus-carte[hidden] { display: none; }
+    .sus-boite {
+      width: 100%;
+      max-width: 420px;
+      background: var(--carte, #ffffff);
+      color: var(--texte);
+      border: 1px solid var(--bord, var(--bordure));
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--ombre);
+      display: grid;
+      gap: 12px;
+    }
+    .sus-boite h3 { margin: 0; font-size: 1.1rem; color: var(--vea); }
+    .sus-boite p { margin: 0; font-size: .9rem; color: var(--mut); }
+    .sus-rapides { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sus-rapides button {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--bordure);
+      background: var(--bleu-leger);
+      color: var(--vea);
+      font: 700 .8rem/1 inherit;
+      cursor: pointer;
+    }
+    .sus-champ { display: grid; gap: 6px; }
+    .sus-champ label { font-size: .82rem; font-weight: 700; }
+    .sus-champ input {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--bordure);
+      font: 700 1rem/1.2 inherit;
+    }
+    .sus-btns { display: flex; gap: 8px; margin-top: 4px; }
+    .sus-btns button {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 0;
+      font: 700 .85rem/1.2 inherit;
+      cursor: pointer;
+    }
+    .sus-valider { background: #ea580c; color: #ffffff; }
+    .sus-annuler { background: var(--bleu-leger); color: var(--texte); }
+    .sus-etat { font-size: .82rem; min-height: 1.2em; color: #b3261e; }
   </style>
   <meta name="theme-color" content="#1546b8">
   <meta name="apple-mobile-web-app-title" content="Vea Suivi">
@@ -258,9 +312,30 @@
     <button id="plus" type="button" hidden>Voir plus</button>
 
     <p id="statut" role="status"></p>
-    <footer><span class="vea">Vea</span> © 2026</footer>
+    <footer><span class="vea">Vea</span> © 2027</footer>
   </div>
-
+  <div class="sus-carte" id="carteSuspension" hidden role="dialog" aria-modal="true" aria-labelledby="susTitre">
+    <div class="sus-boite">
+      <h3 id="susTitre">Suspendre le compte</h3>
+      <p id="susCible"></p>
+      <div class="sus-rapides" id="susRapides">
+        <button type="button" data-jours="1">1 j</button>
+        <button type="button" data-jours="3">3 j</button>
+        <button type="button" data-jours="7">7 j</button>
+        <button type="button" data-jours="15">15 j</button>
+        <button type="button" data-jours="30">30 j</button>
+      </div>
+      <div class="sus-champ">
+        <label for="susJoursInput">Pendant combien de jours ? (1 à 365)</label>
+        <input id="susJoursInput" type="number" min="1" max="365" value="7">
+      </div>
+      <p class="sus-etat" id="susEtat" role="status"></p>
+      <div class="sus-btns">
+        <button type="button" class="sus-annuler" id="susAnnuler">Annuler</button>
+        <button type="button" class="sus-valider" id="susValider">Suspendre</button>
+      </div>
+    </div>
+  </div>
   <script type="module">
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -332,7 +407,90 @@
       } });
       return Number(r[0]?.result?.aggregateFields?.n?.integerValue ?? 0);
     }
+let suspensionEnCours = null;
 
+    function ouvrirCarteSuspension({ uid, libelle, motif = "Suspension manuelle", signalementId = null, joursInitial = 7 }) {
+      suspensionEnCours = { uid, libelle, motif, signalementId };
+      $("susCible").textContent = `« ${libelle} » (${uid}) — Motif : ${motif}`;
+      $("susJoursInput").value = Math.max(1, Math.min(365, Math.floor(Number(joursInitial) || 7)));
+      $("susEtat").textContent = "";
+      $("susValider").disabled = false;
+      $("carteSuspension").hidden = false;
+      $("susJoursInput").focus();
+    }
+
+    function fermerCarteSuspension() {
+      suspensionEnCours = null;
+      $("carteSuspension").hidden = true;
+      $("susEtat").textContent = "";
+    }
+
+    $("susRapides").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-jours]");
+      if (!btn) return;
+      $("susJoursInput").value = btn.dataset.jours;
+    });
+
+    $("susAnnuler").addEventListener("click", fermerCarteSuspension);
+
+    $("susValider").addEventListener("click", async () => {
+      if (!suspensionEnCours) return;
+      const nbJours = Math.max(1, Math.min(365, Math.floor(Number($("susJoursInput").value) || 0)));
+      if (!nbJours) {
+        $("susEtat").textContent = "Entre un nombre de jours valide (au moins 1).";
+        return;
+      }
+      $("susValider").disabled = true;
+      $("susEtat").textContent = "Suspension en cours...";
+      try {
+        const lot = writeBatch(db);
+        lot.set(doc(db, "suspensions", suspensionEnCours.uid), {
+          suspendu: true,
+          jours: nbJours,
+          motif: suspensionEnCours.motif,
+          jusqua: Timestamp.fromMillis(Date.now() + nbJours * 864e5),
+          createdAt: serverTimestamp()
+        });
+        if (suspensionEnCours.signalementId) {
+          lot.update(doc(db, "signalements", suspensionEnCours.signalementId), { statut: "traite" });
+        }
+        await lot.commit();
+        fermerCarteSuspension();
+      } catch (err) {
+        console.error(err);
+        $("susEtat").textContent = "Échec : " + err.message;
+        $("susValider").disabled = false;
+      }
+    });
+
+    // Depuis la liste des comptes (bouton ⋮)
+    $("liste").addEventListener("click", (e) => {
+      const b = e.target.closest(".gerer");
+      if (!b) return;
+      const compte = tous.find((x) => x.id === b.dataset.id);
+      if (!compte) return;
+      ouvrirCarteSuspension({
+        uid: compte.id,
+        libelle: compte.nom,
+        motif: "Suspension manuelle",
+        joursInitial: 7
+      });
+    });
+// Depuis un signalement (bouton "Suspendre le vendeur" / "Suspendre le compte")
+    function demanderSuspensionSignalement(s, jours) {
+      const uid = s.type === "article" ? s.vendeurId : s.cibleId;
+      if (!uid) return;
+      const libelle = s.type === "article"
+        ? (s._nomVendeur || s._nomArticle || `Vendeur (${uid})`)
+        : (s._nomVendeur || `Compte (${uid})`);
+      ouvrirCarteSuspension({
+        uid,
+        libelle,
+        motif: MOTIFS[s.motif] || s.motif,
+        signalementId: s.id,
+        joursInitial: jours
+      });
+    }
     async function page(collectionId, apres) {
       const q = {
         from: [{ collectionId }],
@@ -383,31 +541,6 @@
       }
     }
 
-    $("liste").addEventListener("click", async (e) => {
-      const b = e.target.closest(".gerer");
-      if (!b) return;
-      const compte = tous.find((x) => x.id === b.dataset.id);
-      if (!compte) return;
-      const saisie = prompt(`Suspendre « ${compte.nom} » pendant combien de jours ?`, "7");
-      if (saisie === null) return;
-      const nbJours = Math.max(1, Math.min(365, Math.floor(Number(saisie) || 7)));
-      b.disabled = true;
-      try {
-        await setDoc(doc(db, "suspensions", compte.id), {
-          suspendu: true,
-          jours: nbJours,
-          motif: "Suspension manuelle",
-          jusqua: Timestamp.fromMillis(Date.now() + nbJours * 864e5),
-          createdAt: serverTimestamp()
-        });
-        alert(`Compte suspendu pendant ${nbJours} jour(s).`);
-      } catch (err) {
-        console.error(err);
-        alert("Échec : " + err.message);
-      } finally {
-        b.disabled = false;
-      }
-    });
 
     const attente = new Set();
     let minuteurPhotos;
@@ -492,7 +625,7 @@
 
       const cartes = await Promise.all(docs.map(async (d) => {
         const s = d.data();
-        signalements.set(d.id, { id: d.id, ...s });
+        signalements.set(d.id, { id: d.id, ...s, _nomVendeur: vendeur, _nomArticle: article });
         const vendeur = (await nomDe("vendeurs", s.vendeurId))
           || (await nomDe("vendeurs_clients", s.vendeurId))
           || "Compte introuvable";
@@ -585,27 +718,17 @@
       alert("Article et photos supprimés.");
     }
 
-    async function suspendreCompte(s, jours) {
-      const nbJours = Math.max(1, Math.min(365, Math.floor(Number(jours) || 7)));
-      const uid = s.type === "article" ? s.vendeurId : s.cibleId;
-      if (!uid) {
-        alert("Identifiant du compte introuvable.");
-        return;
-      }
-      if (!confirm(`Suspendre ce compte pendant ${nbJours} jour(s) ?`)) return;
 
-      const lot = writeBatch(db);
-      lot.set(doc(db, "suspensions", uid), {
-        suspendu: true,
-        jours: nbJours,
-        motif: MOTIFS[s.motif] || s.motif,
-        jusqua: Timestamp.fromMillis(Date.now() + nbJours * 864e5),
-        createdAt: serverTimestamp()
-      });
-      lot.update(doc(db, "signalements", s.id), { statut: "traite" });
-      await lot.commit();
-      alert(`Compte suspendu pendant ${nbJours} jour(s).`);
-    }
+let boutonSuspensionActif = null;
+
+    const ancienFermerCarteSuspension = fermerCarteSuspension;
+    fermerCarteSuspension = function () {
+      if (boutonSuspensionActif) {
+        boutonSuspensionActif.disabled = false;
+        boutonSuspensionActif = null;
+      }
+      ancienFermerCarteSuspension();
+    };
 
     $("sgListe").addEventListener("click", async (e) => {
       const b = e.target.closest("button[data-act]");
@@ -613,6 +736,7 @@
       const s = signalements.get(b.dataset.id);
       if (!s) return;
       const carte = b.closest(".sg-item");
+      let garderDesactive = false;
       b.disabled = true;
       try {
         if (b.dataset.act === "traiter") {
@@ -620,16 +744,21 @@
         } else if (b.dataset.act === "supprimer") {
           await supprimerArticle(s);
         } else if (b.dataset.act === "suspendre") {
+          if (boutonSuspensionActif && boutonSuspensionActif !== b) {
+            boutonSuspensionActif.disabled = false;
+          }
+          boutonSuspensionActif = b;
+          garderDesactive = true;
           const inputJours = carte?.querySelector('input[type="number"]');
           const selectJours = carte?.querySelector("select");
           const jours = inputJours?.value || selectJours?.value || 7;
-          await suspendreCompte(s, jours);
+          demanderSuspensionSignalement(s, jours);
         }
       } catch (err) {
         console.error(err);
         alert("Échec : " + err.message);
       } finally {
-        b.disabled = false;
+        if (!garderDesactive) b.disabled = false;
       }
     });
 
