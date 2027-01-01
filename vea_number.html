@@ -69,7 +69,6 @@
     .compteur .zeros { opacity: .35; }
     .compteur small { display: block; letter-spacing: 0; font-size: .85rem; font-weight: 500; color: var(--texte); margin-top: 4px; }
 
-    /* ===== Signalements dans vea_number.html ===== */
     .sg-section {
       margin-bottom: 24px;
       scroll-margin-top: 12px;
@@ -215,23 +214,8 @@
     footer { text-align: center; font-weight: 700; padding: 8px 0 4px; }
     footer .vea { color: var(--vea); }
   </style>
-  <script src="theme.js"></script>
-
-<!-- VEA SUIVI - FAVICON -->
-<link rel="icon" type="image/png" sizes="96x96"
-      href="/Vea-Suivi/favicon-96x96.png">
-<link rel="icon" type="image/svg+xml"
-      href="/Vea-Suivi/favicon.svg">
-<link rel="shortcut icon"
-      href="/Vea-Suivi/favicon.ico">
-<link rel="apple-touch-icon" sizes="180x180"
-      href="/Vea-Suivi/apple-touch-icon.png">
-<link rel="manifest"
-      href="/Vea-Suivi/site.webmanifest">
-
-<meta name="theme-color" content="#1546b8">
-<meta name="apple-mobile-web-app-title" content="Vea Suivi">
-<link rel="stylesheet" href="vea.css">
+  <meta name="theme-color" content="#1546b8">
+  <meta name="apple-mobile-web-app-title" content="Vea Suivi">
 </head>
 <body>
   <div class="page">
@@ -275,9 +259,8 @@
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, collection, query, where, onSnapshot,
-      doc, getDoc, getDocs, updateDoc, writeBatch, serverTimestamp, Timestamp
+      doc, setDoc, getDoc, getDocs, updateDoc, writeBatch, serverTimestamp, Timestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    import { ouvrirCompte } from "./moderation.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCY5GYE-TeUEVu6rkYQcwIkELmTM-mPZEc",
@@ -322,7 +305,6 @@
     const etat = {};
     const photos = {};
 
-    // ---------- Accès rapide à Firestore (API REST) ----------
     async function appeler(url, corps) {
       const courant = utilisateurActuel || auth.currentUser;
       if (courant) jeton = await courant.getIdToken();
@@ -365,7 +347,6 @@
       });
     }
 
-    // ---------- Affichage comptes ----------
     function afficherNombre(n) {
       const texte = String(n).padStart(5, "0");
       const zeros = texte.match(/^0*/)[0].slice(0, 4);
@@ -386,7 +367,7 @@
           <div class="infos"><span class="nom">${echapper(u.nom)}</span>
           <span class="id">ID : ${echapper(u.id)}</span>
           <span class="type t-${u.type}">${TYPES[u.type]}</span></div>
-          <button type="button" class="gerer" data-id="${echapper(u.id)}" aria-label="Gérer ce compte">⋮</button></li>`).join("");
+          <button type="button" class="gerer" data-id="${echapper(u.id)}" aria-label="Suspendre ce compte">⋮</button></li>`).join("");
       $("plus").hidden = Object.keys(COLLECTIONS).every((c) => etat[c]?.fini);
       if (jeton) {
         document.querySelectorAll(".carte").forEach((li) => {
@@ -395,16 +376,30 @@
       }
     }
 
-    $("liste").addEventListener("click", (e) => {
+    $("liste").addEventListener("click", async (e) => {
       const b = e.target.closest(".gerer");
       if (!b) return;
       const compte = tous.find((x) => x.id === b.dataset.id);
       if (!compte) return;
-      ouvrirCompte(compte.id, compte.nom, (action) => {
-        if (action !== "supprime") return;
-        localStorage.removeItem(CLE_CACHE);
-        location.reload();
-      });
+      const saisie = prompt(`Suspendre « ${compte.nom} » pendant combien de jours ?`, "7");
+      if (saisie === null) return;
+      const nbJours = Math.max(1, Math.min(365, Math.floor(Number(saisie) || 7)));
+      b.disabled = true;
+      try {
+        await setDoc(doc(db, "suspensions", compte.id), {
+          suspendu: true,
+          jours: nbJours,
+          motif: "Suspension manuelle",
+          jusqua: Timestamp.fromMillis(Date.now() + nbJours * 864e5),
+          createdAt: serverTimestamp()
+        });
+        alert(`Compte suspendu pendant ${nbJours} jour(s).`);
+      } catch (err) {
+        console.error(err);
+        alert("Échec : " + err.message);
+      } finally {
+        b.disabled = false;
+      }
     });
 
     const attente = new Set();
@@ -471,7 +466,6 @@
       try { localStorage.setItem(CLE_CACHE, JSON.stringify({ total, items: tous.slice(0, 30) })); } catch (_) {}
     }
 
-    // ---------- Signalements : affichage, suppression et suspension ----------
     let versionSignalements = 0;
     const signalements = new Map();
 
